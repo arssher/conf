@@ -426,6 +426,59 @@ brew install --cask google-chrome visual-studio-code slack iterm2 \
 brew install syncthing
 brew services start syncthing
 
+# rclone, for remote filesystems. The sftp backend is the one that matters
+# here: `rclone config` writes a remote once, and copy, sync, lsf, cat and
+# mount then work against a server over ssh the way they do against a bucket.
+#
+# This is instead of macFUSE + sshfs, which is the obvious answer and costs
+# too much. macFUSE's default backend is still a kernel extension, and a
+# first-time install on apple silicon wants Reduced Security plus "Allow user
+# management of kernel extensions" set from recoveryOS, with a reboot either
+# side -- a standing downgrade of this machine's boot policy, for one
+# filesystem. macFUSE 5 does also carry an FSKit backend that needs none of
+# that, opt-in per mount with `-o backend=fskit`, but it is slower, most
+# mount options are not implemented on it yet, and nothing documents whether
+# sshfs passes the option through at all.
+#
+# The licence is the other half of that. macFUSE stopped being open source
+# with 4.0 -- the kext is closed, only the userspace libraries stayed open,
+# and bundling it with commercial software needs written permission, which is
+# why homebrew marks the fuse filesystems linux-only and macports argues it
+# should not be packaged at all. FUSE-T, the kext-free alternative, is free
+# for non-commercial use only. sshfs itself is GPL and blameless, but it
+# cannot run without one of those two underneath. Everything in the rclone
+# path is MIT, Apache or BSD, and the one closed piece is Apple's own NFS
+# client -- which is itself a kext, com.apple.filesystems.nfs, except that it
+# is signed, already loaded, and asks for nothing.
+#
+# brew's bottle leaves the mount subcommand out on mac on purpose, because it
+# needs FUSE: it exits with "rclone mount is not supported on MacOS when
+# rclone is installed via Homebrew". nfsmount is the way in and needs neither
+# a kext nor sudo -- rclone serves the remote over NFSv3 on a loopback port
+# and the built-in NFS client mounts that:
+#
+#   mkdir -p ~/mnt/host     # must exist, and be empty
+#   rclone nfsmount host:/path ~/mnt/host --vfs-cache-mode full --daemon
+#   umount ~/mnt/host       # ends the daemon with it
+#
+# --vfs-cache-mode is not optional: without it the mount comes up read-only.
+# With it, a write into the mount reached the far side a second later when
+# this was tried against a local remote. Both nfsmount and serve nfs are
+# still marked experimental upstream.
+#
+# One sharp edge on the sftp backend: the client is rclone's own, not
+# openssh, so it does not read ~/.ssh/config -- no ProxyJump, and no host key
+# checking until `known_hosts_file = ~/.ssh/known_hosts` is in the remote.
+# `--sftp-ssh "ssh ..."` hands the connection to the real ssh binary instead,
+# which is the way to keep an existing jump host or key setup; rclone then
+# ignores its own connection settings and expects ssh to be fully configured.
+#
+# The remote itself lands in ~/.config/rclone/rclone.conf, holding a key path
+# or a password that `rclone obscure` has only obfuscated, not encrypted.
+# Machine state and a secret, so not in this repo -- as syncthing's identity
+# above is not.
+brew install rclone
+
 # mu/mu4e, and pass for secrets
 brew install mu isync pass
 
