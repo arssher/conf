@@ -2,9 +2,13 @@
 
 # macOS counterpart of bootstrap.sh. Same idea: not meant to be run top to
 # bottom, read it and run the bits you need. The keyboard section is the
-# interesting part.
+# interesting part. Two parts, common and personal.
 
 set -e
+
+# ---------------------------------------------------------------------------
+# Common
+# ---------------------------------------------------------------------------
 
 # Command line tools first, everything below needs the compiler.
 xcode-select --install
@@ -394,8 +398,7 @@ brew install fzf
 brew install tmux
 
 # various desktop stuff
-brew install --cask google-chrome visual-studio-code slack iterm2 \
-     telegram keepassxc iina
+brew install --cask google-chrome visual-studio-code slack iterm2
 
 # vscode's Settings Sync, if signed in, must leave out settings and
 # keybindings. chezmoi applies both now -- see vscode/readme.txt for the paths
@@ -407,6 +410,54 @@ brew install --cask google-chrome visual-studio-code slack iterm2 \
 
 # No screenshot app here any more: the capture, annotate and copy flow is
 # built-in now, and lives with the defaults writes above.
+
+# mu/mu4e, and pass for secrets
+brew install mu isync pass
+
+# Images. Nothing to install for the simple half: sips is part of macOS, at
+# /usr/bin/sips, and does resize, crop, pad, rotate, flip, format conversion,
+# ICC profiles and reading or setting properties. It reads and writes HEIC
+# natively too, which is what iphone photos are.
+#
+# One trap, and it fails quietly: --out with a different extension does NOT
+# convert. It writes the original bytes under the new name and only warns
+# "Output file suffix should be jpg", so `file` reports JPEG for something
+# called .png and the next tool dies with "Not a PNG file". Spell it out:
+#
+#   sips -s format png -Z 300 in.jpg --out out.png
+#
+# imagemagick is for what sips has no concept of -- compositing, -trim,
+# -deskew, -distort Perspective, montage, -density when rasterising a PDF --
+# and for the formats sips does not know. In v7 the binary is magick. convert
+# is still shipped and still works, but it prints a deprecation warning on
+# every run, which is noise in a script. Brew's build links libheif, libtiff,
+# webp and little-cms2, so HEIC and TIFF work out of the box.
+brew install imagemagick
+
+# install rust. --no-modify-path because rustup otherwise appends
+# `. "$HOME/.cargo/env"` to every rc file it finds -- ~/.profile always, and
+# ~/.zshenv whenever zsh is on PATH, which on mac it always is. Both are
+# chezmoi-managed, so the append would be reverted by the next apply and show
+# up as drift in `chezmoi diff` until then. ~/.sh_env sources ~/.cargo/env
+# itself, guarded, so nothing is lost.
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --no-modify-path
+cargo install cork
+
+# Limits. No /etc/sysctl.conf or security/limits.conf on mac; the shell limit
+# is what matters in practice and macOS defaults it low.
+ulimit -n
+# ulimit -n 524288 in .profile, or a LaunchDaemon with limit maxfiles for a
+# system wide one.
+
+# Cores land in /cores and are off by default; sudo sysctl -w kern.coredump=1
+# plus ulimit -c unlimited for a session. No core_pattern equivalent.
+
+# ---------------------------------------------------------------------------
+# Personal
+# ---------------------------------------------------------------------------
+
+# apps
+brew install --cask telegram keepassxc iina
 
 # XQuartz, the X11 server. Nothing installed on this mac needs one -- the
 # emacs cask is the native build -- so it is here for X clients running
@@ -501,31 +552,8 @@ brew services start syncthing
 # above is not.
 brew install rclone
 
-# mu/mu4e, and pass for secrets
-brew install mu isync pass
-
 # media
 brew install ffmpeg yt-dlp
-
-# Images. Nothing to install for the simple half: sips is part of macOS, at
-# /usr/bin/sips, and does resize, crop, pad, rotate, flip, format conversion,
-# ICC profiles and reading or setting properties. It reads and writes HEIC
-# natively too, which is what iphone photos are.
-#
-# One trap, and it fails quietly: --out with a different extension does NOT
-# convert. It writes the original bytes under the new name and only warns
-# "Output file suffix should be jpg", so `file` reports JPEG for something
-# called .png and the next tool dies with "Not a PNG file". Spell it out:
-#
-#   sips -s format png -Z 300 in.jpg --out out.png
-#
-# imagemagick is for what sips has no concept of -- compositing, -trim,
-# -deskew, -distort Perspective, montage, -density when rasterising a PDF --
-# and for the formats sips does not know. In v7 the binary is magick. convert
-# is still shipped and still works, but it prints a deprecation warning on
-# every run, which is noise in a script. Brew's build links libheif, libtiff,
-# webp and little-cms2, so HEIC and TIFF work out of the box.
-brew install imagemagick
 
 # Scanned documents: ocrmypdf adds a searchable text layer to a scan without
 # touching the image, so the page still looks like a scan and the text is
@@ -627,21 +655,3 @@ python3 -m venv ~/venv/calibre
 # minor version the same way.
 python3 -m venv ~/venv/pypdf
 ~/venv/pypdf/bin/pip install pypdf
-
-# install rust. --no-modify-path because rustup otherwise appends
-# `. "$HOME/.cargo/env"` to every rc file it finds -- ~/.profile always, and
-# ~/.zshenv whenever zsh is on PATH, which on mac it always is. Both are
-# chezmoi-managed, so the append would be reverted by the next apply and show
-# up as drift in `chezmoi diff` until then. ~/.sh_env sources ~/.cargo/env
-# itself, guarded, so nothing is lost.
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- --no-modify-path
-cargo install cork
-
-# Limits. No /etc/sysctl.conf or security/limits.conf on mac; the shell limit
-# is what matters in practice and macOS defaults it low.
-ulimit -n
-# ulimit -n 524288 in .profile, or a LaunchDaemon with limit maxfiles for a
-# system wide one.
-
-# Cores land in /cores and are off by default; sudo sysctl -w kern.coredump=1
-# plus ulimit -c unlimited for a session. No core_pattern equivalent.
