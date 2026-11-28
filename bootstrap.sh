@@ -10,6 +10,7 @@ chezmoi init --ssh --apply arssher/conf
 source ~/.bashrc
 
 curl -fsSL https://claude.ai/install.sh | bash
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
 
 # Secrets, history and work-specific scripts are not in the repo. Once whatever
 # syncs the private directory is up and CONFPATH points at it, its own README

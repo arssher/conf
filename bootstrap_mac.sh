@@ -24,6 +24,7 @@ chezmoi init --ssh --apply arssher/conf
 
 # rooster's perch
 curl -fsSL https://claude.ai/install.sh | bash
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
 
 # caps lock -> control, as on linux. Early, because everything below is typed.
 # This is exactly what System Settings -> Keyboard -> Keyboard Shortcuts ->
