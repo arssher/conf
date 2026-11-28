@@ -408,6 +408,28 @@ brew install --cask google-chrome visual-studio-code slack iterm2 \
 # No screenshot app here any more: the capture, annotate and copy flow is
 # built-in now, and lives with the defaults writes above.
 
+# XQuartz, the X11 server. Nothing installed on this mac needs one -- the
+# emacs cask is the native build -- so it is here for X clients running
+# elsewhere and displayed here over `ssh -X`. Apple shipped its own X11 up to
+# 10.7 and then dropped it; xquartz.org is the community project that
+# continued it.
+#
+# The cask installs upstream's own pkg from the XQuartz github release rather
+# than a rebuild, and declares auto_updates, so brew will not upgrade it and
+# XQuartz's own updater offers that instead. It wants sudo, and a logout and
+# login before DISPLAY is set in a new shell: the server is started on demand
+# by a launchd socket, so a shell older than the install has nothing.
+#
+# It lands in /opt/X11, with the app in /Applications/Utilities. macOS itself
+# ships /usr/X11 and /usr/X11R6 as symlinks to /private/var/select/X11, and
+# the installer points that at /opt/X11, so both the old paths resolve.
+# Either way ssh needs no config for the xauth half: `ssh -G host` reports
+# XAuthLocation as /usr/X11R6/bin/xauth with no X11 installed and
+# /opt/X11/bin/xauth once there is. The forwarding itself is off by default
+# though: -X per connection, or -Y to trust the remote client with the
+# keyboard.
+brew install --cask xquartz
+
 # Syncthing. The formula follows upstream's 2.x, which is what the apt pin on
 # linux is for, so both ends stay on one major version with nothing to tap or
 # add. The syncthing-app cask is a menu bar wrapper around this same daemon.
