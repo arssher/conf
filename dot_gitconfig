@@ -1,5 +1,5 @@
 [user]
-	email = sher-ars@yandex.ru
+	email = arsv.sher@gmail.com
 	name = Arseny Sher
 [push]
 	default = matching
@@ -33,3 +33,7 @@ cmd = diff "$LOCAL" "$REMOTE"
 	# rebase = true
 [submodule]
 	recurse = true
+# Per-machine git settings -- another email, work-only options. Last, so it
+# wins over everything above; git ignores the path silently when it is absent.
+[include]
+	path = ~/.gitconfig.local
