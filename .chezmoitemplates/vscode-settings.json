@@ -50,7 +50,6 @@
         "**/target/**": true
     },
     "update.mode": "none",
-    "rust-analyzer.checkOnSave.overrideCommand": null,
     "rust-analyzer.files.excludeDirs": [
         "**/test_output/**",
         "**/target/**"
