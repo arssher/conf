@@ -661,6 +661,36 @@ unset _f
 ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=red'
 
 # ------------------------------------------------------------
+# top in a terminal the system's terminfo does not know -- ghostty's
+# xterm-ghostty on macOS, which top refuses with "Error opening terminal".
+#
+# macOS's top is setuid root, and ncurses in a setuid program ignores TERMINFO,
+# TERMINFO_DIRS and ~/.terminfo: a user must not hand a root process a terminal
+# description of their own. That leaves the system database alone,
+# /usr/share/terminfo, which SIP keeps read-only and which has no
+# xterm-ghostty. ghostty ships its entry inside the app and points TERMINFO at
+# it, which serves every unprivileged program -- htop, less, vim -- and cannot
+# serve top.
+#
+# So top gets xterm-256color, which the system database does have and which is
+# plenty for what top draws -- but only when the system database lacks the
+# current TERM, checked with an infocmp that sees what top would see: none of
+# the variables, and a HOME with no .terminfo. A terminal macOS does know keeps
+# its own TERM. Defined only where top is setuid, so linux's plain top, which
+# reads the user's entries like anything else, is left alone.
+if [[ -u ${commands[top]:-} ]]; then
+    top() {
+        if [[ -n ${TERM:-} ]] &&
+           ! env -u TERMINFO -u TERMINFO_DIRS HOME=/var/empty \
+                infocmp -- "$TERM" >/dev/null 2>&1; then
+            TERM=xterm-256color command top "$@"
+        else
+            command top "$@"
+        fi
+    }
+fi
+
+# ------------------------------------------------------------
 # The private aliases, the same file .bashrc sources. It lives in the stash
 # rather than this repo, so it is absent until restore_private.sh has run. Its
 # bash-only lines check BASH_VERSION themselves.
