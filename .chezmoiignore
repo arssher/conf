@@ -13,8 +13,14 @@
 # level, so private_dot_claude/CLAUDE.md -- the user-level instructions, which
 # do belong in $HOME -- stays managed. Verify with `chezmoi managed` after
 # touching this.
+#
+# CLAUDE.local.md beside it is per-machine instructions for this source dir,
+# kept out of git by the machine's own .git/info/exclude. Applied, it would
+# land in ~/CLAUDE.local.md, where Claude Code would load it into every
+# session under $HOME.
 readme.txt
 CLAUDE.md
+CLAUDE.local.md
 bootstrap.sh
 bootstrap_mac.sh
 bootstrap.yml
