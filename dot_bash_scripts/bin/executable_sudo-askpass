@@ -3,8 +3,10 @@
 # sudo's askpass helper: asks for the password in a desktop dialog that names
 # the command, for sudo run without a terminal. That is Claude Code's case --
 # its commands have no tty, so sudo cannot prompt -- and ~/.sh_env points
-# SUDO_ASKPASS here in Claude Code's shells only. With a terminal, sudo ignores
-# the variable unless given -A.
+# SUDO_ASKPASS here in Claude Code's shells only. sudo runs this when given -A,
+# or, with no terminal, when DISPLAY is set too; in those shells
+# ~/.bash_scripts/claude-bin/sudo adds the -A, so neither callers nor DISPLAY
+# have to.
 #
 # sudo runs this as you, with its prompt ("[sudo] password for ars: ") as the
 # one argument, and reads the password from stdout. So the password goes from

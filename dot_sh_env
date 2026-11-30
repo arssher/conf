@@ -125,20 +125,52 @@ esac
 # sudo from Claude Code
 
 # Claude Code's commands run without a terminal, where sudo cannot prompt.
-# With SUDO_ASKPASS set it runs that helper instead, and sudo-askpass asks in a
-# desktop dialog naming the command -- the password goes from the dialog to
-# sudo, never through Claude. CLAUDECODE is set only in Claude Code's shells,
-# so sudo anywhere else is untouched; with a terminal sudo ignores the
-# variable anyway, unless given -A.
+# Given -A, sudo runs the SUDO_ASKPASS helper instead, and sudo-askpass asks in
+# a desktop dialog naming the command -- the password goes from the dialog to
+# sudo, never through Claude. Without -A, sudo uses the helper only if DISPLAY
+# is set as well, which a Linux desktop and XQuartz do and a bare Mac does not,
+# so .bash_scripts/claude-bin holds a sudo wrapper that adds -A when there is
+# no terminal; going first on PATH, it also catches the tools that call sudo
+# internally. CLAUDECODE is set only in Claude Code's shells, so
+# sudo anywhere else meets neither the variable nor the wrapper.
 #
 # Here rather than in the env of ~/.claude/settings.json: sudo wants an
 # absolute path, which differs between linux and mac, so .chezmoidata/
 # claude.toml would need templating for it -- and here it sits beside the check
 # that the helper is actually there.
+#
 # Above the guard, because those shells inherit SH_ENV_LOADED from the one
 # Claude Code was started from.
+#
+# The wrapper has to stay ahead of /usr/bin, which takes more than a prepend.
+# Claude Code runs each command after sourcing a snapshot of the shell, and the
+# snapshot exports the PATH it captured; it is taken in a login shell of its
+# own, with CLAUDECODE set, so this block runs there too -- but in login zsh
+# macOS's path_helper runs after .zshenv and puts the system directories back
+# in front. So, as with Homebrew, a function that moves the directory to the
+# front, which .zprofile calls again after path_helper. A session started
+# before the wrapper existed has a snapshot without it, until restart.
+sh_env_claude_path() {
+    [ -n "${CLAUDECODE:-}" ] || return 0
+    sh_env_claude_dir="$HOME/.bash_scripts/claude-bin"
+    sh_env_claude_rest=":${PATH-}:"
+    while :; do
+        case "$sh_env_claude_rest" in
+            *":$sh_env_claude_dir:"*)
+                sh_env_claude_rest="${sh_env_claude_rest%%":$sh_env_claude_dir:"*}:${sh_env_claude_rest#*":$sh_env_claude_dir:"}"
+                ;;
+            *) break ;;
+        esac
+    done
+    sh_env_claude_rest=${sh_env_claude_rest#:}
+    sh_env_claude_rest=${sh_env_claude_rest%:}
+    PATH="$sh_env_claude_dir${sh_env_claude_rest:+:$sh_env_claude_rest}"
+    export PATH
+    unset sh_env_claude_dir sh_env_claude_rest
+}
 if [ -n "${CLAUDECODE:-}" ] && [ -x "$HOME/.bash_scripts/bin/sudo-askpass" ]; then
     export SUDO_ASKPASS="$HOME/.bash_scripts/bin/sudo-askpass"
+    sh_env_claude_path
 fi
 
 if [ -n "${SH_ENV_LOADED:-}" ]; then

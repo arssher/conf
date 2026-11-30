@@ -4,3 +4,8 @@
 if command -v sh_env_homebrew_path >/dev/null 2>&1; then
     sh_env_homebrew_path
 fi
+# And, in Claude Code's shells only, the sudo wrapper's, which has to beat
+# /usr/bin as well; ~/.sh_env says why. Last, so it ends up first.
+if command -v sh_env_claude_path >/dev/null 2>&1; then
+    sh_env_claude_path
+fi

@@ -1,0 +1,52 @@
+#!/bin/sh
+#
+# sudo, plus -A when it cannot prompt. On PATH ahead of the real one in Claude
+# Code's shells only -- ~/.sh_env puts this directory there, beside
+# SUDO_ASKPASS, when CLAUDECODE is set -- so everywhere else it does not exist.
+#
+# Those shells have no controlling terminal. Given -A, sudo asks the helper in
+# SUDO_ASKPASS for the password. Without it, and with no terminal, sudo falls
+# back to the helper only when DISPLAY is set too -- its guess that a graphical
+# session is around -- and otherwise fails, "a terminal is required to read
+# the password", helper or no helper; both checked against macOS's sudo
+# 1.9.17p2. A Linux desktop sets DISPLAY, and so does XQuartz on a Mac, which
+# is why the variable alone used to do; a Mac without XQuartz has none. So -A,
+# explicitly, rather than leaning on whatever happens to set DISPLAY.
+#
+# Claude can pass -A itself, but tools that call sudo internally do not -- a
+# script that runs `sudo make install` partway through, say -- and they find
+# sudo by PATH, which is where this comes in.
+#
+# So: no terminal and a helper set means -A; anything else is passed through
+# untouched. A terminal is the test rather than stdin, because a terminal is
+# what sudo itself looks for -- /dev/tty opens only when there is a
+# controlling one.
+#
+# -A goes first, where sudo's own options are, and combines with every other
+# option but -S: sudo refuses "-A and -S" outright. -n is fine, and wins -- it
+# fails rather than prompting, which is what its caller asked for. So -S, or
+# --stdin, anywhere before a --, leaves -A off. That test also trips on a
+# command's own -S when there is no -- ahead of it, as in `sudo ls -S`; such a
+# call then fails the way it would have without this wrapper.
+#
+# The real sudo by absolute path, /usr/bin/sudo on both macOS and Debian: a
+# lookup by PATH would find this script again.
+
+real=/usr/bin/sudo
+
+if [ -n "${SUDO_ASKPASS:-}" ] && ! (: </dev/tty) 2>/dev/null; then
+    stdin=false
+    for a in "$@"; do
+        case $a in
+            --) break ;;
+            --stdin) stdin=true ;;
+            --*) ;;
+            -*S*) stdin=true ;;
+        esac
+    done
+    if ! $stdin; then
+        exec "$real" -A "$@"
+    fi
+fi
+
+exec "$real" "$@"

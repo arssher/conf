@@ -95,10 +95,13 @@ Shell startup files:
   .profile's header. It is sourced from the interactive halves of .bashrc and
   .zshrc instead, so a non-interactive shell does not get it.
 
-  ~/.zprofile only calls sh_env_homebrew_path, defined in .sh_env's PATH
+  ~/.zprofile calls sh_env_homebrew_path, defined in .sh_env's PATH
   section above the guard so nested shells have it too. It restores Homebrew
   priority after macOS's system login setup, without reloading toolchains or
-  the private environment. PATH configuration stays in .sh_env.
+  the private environment. PATH configuration stays in .sh_env. It also calls
+  sh_env_claude_path, which in Claude Code's shells, and nowhere else, does the
+  same for the sudo wrapper in ~/.bash_scripts/claude-bin; .sh_env's "sudo
+  from Claude Code" section has why.
 
   The interactive halves stay per-shell: .bashrc below its `case $- in *i*)`
   guard, and .zshrc, which holds key bindings and the claude() wrapper
