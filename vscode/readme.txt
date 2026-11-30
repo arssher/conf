@@ -89,6 +89,12 @@ So a setting changed in Cursor's UI stays machine-local, and one changed to a
 managed key is put back by the next apply. To change one for good, change it in
 the shared settings, which changes vscode's too.
 
+Extensions are Cursor's alone: .chezmoidata/cursor.toml lists them, and
+.chezmoiscripts/run_onchange_after_70-cursor-extensions.sh installs the ones
+missing whenever the list changes. It only adds. vscode keeps getting its
+extensions from Settings Sync, below. The list's header says what to prefer
+and why; the script's, how it installs when the CLI cannot do it by id.
+
 
 Settings Sync stays ON, with Settings and Keyboard Shortcuts taken out of it.
 

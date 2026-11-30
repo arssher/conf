@@ -1,0 +1,141 @@
+#!/bin/bash
+#
+# Install the extensions in .chezmoidata/cursor.toml into Cursor, those not
+# installed already. Never uninstalls: the list is a floor, not the whole set.
+#
+# By id, `cursor --install-extension <id>`, unless Cursor's settings.json sets
+# extensions.gallery.serviceUrl. That setting points the app's Extensions view
+# at another gallery, but the CLI ignores it and always asks the gallery built
+# into the app. So with the setting present this asks the gallery it names, as
+# the app would, downloads the .vsix and hands the file to the CLI, which
+# installs a file without asking any gallery. It picks the newest build for
+# this platform, or failing that the platform-neutral one, whose declared
+# vscode engine the app's own vscode version satisfies, and tries the next
+# older if a download fails. A file install skips an extension pack's
+# members and looks for extensionDependencies in the built-in gallery, which is
+# why cursor.toml prefers extensions with neither.
+#
+# run_onchange_ reruns this whenever its rendered content changes, and the list
+# is rendered into it below, so editing the list is what triggers it, as does a
+# change of the gallery setting; it also runs once on a machine that has never
+# run it.
+#
+# A failed install fails the script, on purpose: chezmoi records a script as
+# done only when it exits 0, so the next apply tries again, which is what an
+# install that failed for a passing reason wants, the network say. A failure
+# that does not pass, an id that does not exist, repeats on every apply until
+# the list is fixed.
+#
+# No Cursor here, no work: skipped, and recorded as done, so installing Cursor
+# later wants `chezmoi state delete-bucket --bucket=scriptState` to rerun it.
+# The CLI is looked for on PATH, then inside the app, where it sits whether or
+# not its "Install 'cursor' command" was ever run.
+{{- /* The gallery setting is read here, at render time, with fromJsonc:
+         settings.json is JSONC, which jq cannot read. */ -}}
+{{- $settings := joinPath .chezmoi.destDir ".config/Cursor/User/settings.json" -}}
+{{- if eq .chezmoi.os "darwin" -}}
+{{-   $settings = joinPath .chezmoi.destDir "Library/Application Support/Cursor/User/settings.json" -}}
+{{- end -}}
+{{- $gallery := "" -}}
+{{- if stat $settings -}}
+{{-   $text := include $settings -}}
+{{-   if trim $text -}}
+{{-     $gallery = index (fromJsonc $text) "extensions.gallery.serviceUrl" | default "" -}}
+{{-   end -}}
+{{- end }}
+
+set -euo pipefail
+
+cursor=$(command -v cursor || true)
+if [ -z "${cursor}" ]; then
+    cursor=/Applications/Cursor.app/Contents/Resources/app/bin/cursor
+    if [ ! -x "${cursor}" ]; then
+        echo "cursor-extensions: no Cursor here -- skipped"
+        exit 0
+    fi
+fi
+
+wanted=(
+{{- range .cursor.extensions }}
+    {{ . | quote }}
+{{- end }}
+)
+
+gallery={{ $gallery | quote }}
+platform={{ printf "%s-%s" .chezmoi.os (eq .chezmoi.arch "amd64" | ternary "x64" .chezmoi.arch) | quote }}
+
+tmp=$(mktemp -d)
+trap 'rm -rf "${tmp}"' EXIT
+
+# The vscode version the app is built on, from its product.json, two levels up
+# from the CLI's real path. Empty if not found, and then no engine is checked.
+host=$(jq -r '.vscodeVersion // empty' \
+    "$(dirname "$(realpath "${cursor}")")/../product.json" 2>/dev/null || true)
+
+# Up to three download URLs, best first: this platform's builds, then the
+# platform-neutral ones, newest first within each, dropping any whose engine,
+# "^1.144.0" and the like, asks for a newer vscode than the app has.
+pick='
+def nums: sub("^[^0-9]*"; "") | sub("[^0-9.].*$"; "")
+          | split(".") | map(tonumber? // 0);
+[.results[0].extensions[0].versions[]?
+ | . + {engine: ([.properties[]?
+                  | select(.key == "Microsoft.VisualStudio.Code.Engine")
+                  | .value][0] // "")}
+ | select(.engine == "" or $host == "" or (.engine | nums) <= ($host | nums))]
+| [.[] | select(.targetPlatform == $plat)]
+  + [.[] | select(.targetPlatform == null or .targetPlatform == "universal")]
+| .[:3][]
+| [.files[]? | select(.assetType == "Microsoft.VisualStudio.Services.VSIXPackage")
+  | .source][0] // empty'
+
+from_gallery() {
+    local id=$1 dir="${tmp}/$1" urls url
+    mkdir -p "${dir}"
+    # The marketplace query protocol vscode speaks: filterType 7 is an exact
+    # extension id, 8 the vscode target; flags 146 ask for every version with
+    # its files and properties.
+    curl -fsS -m 120 -X POST "${gallery}/extensionquery" \
+        -H 'Content-Type: application/json' \
+        -H 'Accept: application/json;api-version=3.0-preview.1' \
+        -d "$(jq -nc --arg id "${id}" '{filters: [{criteria: [
+                {filterType: 7, value: $id},
+                {filterType: 8, value: "Microsoft.VisualStudio.Code"}],
+                pageSize: 1}], flags: 146}')" \
+        -o "${dir}/query.json" || return 1
+    urls=$(jq -r --arg plat "${platform}" --arg host "${host}" "${pick}" \
+        "${dir}/query.json") || return 1
+    if [ -z "${urls}" ]; then
+        echo "cursor-extensions: ${id}: no build for ${platform} and vscode ${host:-?}" >&2
+        return 1
+    fi
+    while IFS= read -r url; do
+        if curl -fsS -m 600 -o "${dir}/${id}.vsix" "${url}"; then
+            "${cursor}" --install-extension "${dir}/${id}.vsix"
+            return
+        fi
+    done <<<"${urls}"
+    return 1
+}
+
+# Ids compare case-insensitively: the marketplace treats them that way, and
+# --list-extensions prints them as their publisher spelled them.
+installed=$("${cursor}" --list-extensions | tr '[:upper:]' '[:lower:]')
+
+failed=()
+for id in "${wanted[@]}"; do
+    if grep -qxF "$(printf '%s' "${id}" | tr '[:upper:]' '[:lower:]')" <<<"${installed}"; then
+        continue
+    fi
+    echo "cursor-extensions: installing ${id}"
+    if [ -n "${gallery}" ]; then
+        from_gallery "${id}" || failed+=("${id}")
+    else
+        "${cursor}" --install-extension "${id}" || failed+=("${id}")
+    fi
+done
+
+if [ "${#failed[@]}" -gt 0 ]; then
+    echo "cursor-extensions: failed: ${failed[*]} -- the next apply retries" >&2
+    exit 1
+fi

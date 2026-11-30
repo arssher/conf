@@ -1,0 +1,34 @@
+# Extensions .chezmoiscripts/run_onchange_after_70-cursor-extensions.sh
+# installs into Cursor. Only adds: one installed by hand stays, and one dropped
+# from this list stays installed until uninstalled by hand. Changing the list is
+# what makes the next apply run the script again.
+#
+# Cursor installs from Open VSX and its own marketplace, not Microsoft's, so
+# Microsoft's closed extensions -- Pylance, the C/C++ one, Remote-SSH, Copilot --
+# are not to be had; the list names the open ones that do the same jobs. Check a
+# new id before adding it: search Cursor's Extensions view for it. Prefer one
+# that is not an extension pack and has no extensionDependencies: the script may
+# install from a downloaded .vsix, and that way a pack's members are skipped and
+# a dependency is looked for in the default gallery.
+#
+# Cursor only for now. vscode gets its extensions from Settings Sync, which
+# vscode/readme.txt says stays on for exactly that.
+
+[cursor]
+extensions = [
+  # Go to definition and the rest, per language. Most of what a reader needs.
+  "rust-lang.rust-analyzer",
+  "golang.go",
+  "llvm-vs-code-extensions.vscode-clangd",  # C and C++; reads compile_commands.json
+  # Python: Cursor's build of Pyright, standing in for Pylance, and the Python
+  # extension it will not run without. The latter is also a pack, Pylance
+  # among its members; installed from a file, as the script may do, those are
+  # skipped, and Pyright does Pylance's job.
+  "ms-python.python",
+  "anysphere.cursorpyright",
+
+  # The ones the shared settings already configure.
+  "eamodio.gitlens",
+  "redhat.vscode-yaml",
+  "tlaplus.vscode-ide",
+]
