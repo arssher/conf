@@ -142,14 +142,15 @@ esac
 # Above the guard, because those shells inherit SH_ENV_LOADED from the one
 # Claude Code was started from.
 #
-# The wrapper has to stay ahead of /usr/bin, which takes more than a prepend.
-# Claude Code runs each command after sourcing a snapshot of the shell, and the
-# snapshot exports the PATH it captured; it is taken in a login shell of its
-# own, with CLAUDECODE set, so this block runs there too -- but in login zsh
-# macOS's path_helper runs after .zshenv and puts the system directories back
-# in front. So, as with Homebrew, a function that moves the directory to the
-# front, which .zprofile calls again after path_helper. A session started
-# before the wrapper existed has a snapshot without it, until restart.
+# The wrapper has to stay ahead of /usr/bin, which takes more than a prepend,
+# so a function that moves the directory to the front, called from three
+# places. Here, for any shell in Claude Code's tree. From .zprofile, as with
+# Homebrew, because in login zsh macOS's path_helper runs after .zshenv and
+# puts the system directories back in front. And from a SessionStart hook,
+# ~/.claude/hooks/session-env.sh, because Claude Code runs each command after
+# sourcing a snapshot of the shell, which exports the PATH it captured -- in a
+# shell that had no CLAUDECODE, so without the wrapper -- and that comes after
+# .zshenv. The hook's line runs after the snapshot; the script has the detail.
 sh_env_claude_path() {
     [ -n "${CLAUDECODE:-}" ] || return 0
     sh_env_claude_dir="$HOME/.bash_scripts/claude-bin"

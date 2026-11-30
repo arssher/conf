@@ -2,7 +2,8 @@
 #
 # sudo, plus -A when it cannot prompt. On PATH ahead of the real one in Claude
 # Code's shells only -- ~/.sh_env puts this directory there, beside
-# SUDO_ASKPASS, when CLAUDECODE is set -- so everywhere else it does not exist.
+# SUDO_ASKPASS, when CLAUDECODE is set, and its "sudo from Claude Code" section
+# has what keeps it there -- so everywhere else it does not exist.
 #
 # Those shells have no controlling terminal. Given -A, sudo asks the helper in
 # SUDO_ASKPASS for the password. Without it, and with no terminal, sudo falls

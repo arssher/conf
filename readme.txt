@@ -194,7 +194,8 @@ Codex config:
 Claude Code settings:
 
   ~/.claude/settings.json is merged the same way: the keys this repo cares
-  about -- model, effort, theme, the commit trailer -- are data in
+  about -- model, effort, theme, the commit trailer, and the SessionStart hook
+  in ~/.claude/hooks that keeps the sudo wrapper on PATH -- are data in
   .chezmoidata/claude.toml, reasons beside them, and
   private_dot_claude/modify_private_settings.json merges them into the live
   file. Everything else there is the machine's: plugins enabled on one box and

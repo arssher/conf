@@ -38,6 +38,15 @@
 
 "theme" = "dark"
 
+# Keeps the sudo wrapper first on PATH in Claude Code's shell commands, which
+# ~/.sh_env cannot do alone; the script says why.  This owns the whole
+# SessionStart list in the user settings: a SessionStart hook added there by
+# hand or by /hooks would be replaced on the next apply, so add it here
+# instead.  Hooks that plugins bring live elsewhere and are untouched.
+"hooks.SessionStart" = [
+  { hooks = [ { type = "command", command = "sh ~/.claude/hooks/session-env.sh" } ] },
+]
+
 [claude.defaults]
 
 # A default and not a setting, because on some machines the line belongs to
