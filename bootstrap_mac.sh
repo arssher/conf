@@ -358,6 +358,14 @@ brew install ghostty
 # Modern python3; ~/.sh_env puts Homebrew ahead of Apple's system Python.
 brew install python
 
+# node and npm, for the tools that come as npm packages. Homebrew's, so
+# `npm install -g` lands in $BREW/lib/node_modules with its commands in
+# $BREW/bin, already on PATH, and needs no sudo. The current release rather
+# than an LTS; node@<major> is the LTS formula, keg-only. nvm still works
+# beside it -- ~/.sh_env loads it when ~/.nvm exists, and `nvm use` puts its
+# node first in that shell.
+brew install node
+
 # bash as a program, not as the login shell: there is deliberately no chsh
 # here, zsh stays the shell on mac. What it is for -- bash 5 rather than
 # Apple's 3.2 behind `#!/usr/bin/env bash` and a bare `bash` -- comes from
