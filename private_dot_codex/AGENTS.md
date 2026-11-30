@@ -15,7 +15,8 @@ an edit did what it claimed.
 
 When reading a web page directly fails for any reason (an HTTP 403 or 429, a
 bot check, a page that only renders with JavaScript), open it in a real browser
-with the browser tools instead of giving up or settling for search snippets.
+with the browser tools, if available, instead of giving up or settling for
+search snippets.
 
 ## About me
 

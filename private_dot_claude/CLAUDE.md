@@ -16,8 +16,8 @@ did what it claimed.
 
 When reading a web page directly fails for any reason (a WebFetch error,
 HTTP 403 or 429, a bot check, a page that only renders with JavaScript), open
-it in Chrome with the claude-in-chrome tools instead of giving up or settling
-for search snippets.
+it in Chrome with the claude-in-chrome tools, if available, instead of giving
+up or settling for search snippets.
 
 ## About me
 
