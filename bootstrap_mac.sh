@@ -359,16 +359,17 @@ brew install ghostty
 brew install python
 
 # bash as a program, not as the login shell: there is deliberately no chsh
-# here, zsh stays the shell on mac. /etc/shells only makes brew's bash a
-# permitted one, for a later chsh or for tools that consult the list.
+# here, zsh stays the shell on mac. What it is for -- bash 5 rather than
+# Apple's 3.2 behind `#!/usr/bin/env bash` and a bare `bash` -- comes from
+# Homebrew being first on PATH, which ~/.sh_env sees to.
 #
-# $(brew --prefix) rather than $BREW, even though line 15 sets it: this file is
-# read and pasted from piecemeal, so a line that only works after line 15 has
-# run is a line that appends "/bin/bash" to /etc/shells instead. Guarded as
-# well, because that is how a duplicate got in there once already.
+# Not added to /etc/shells, which this once did. That list says which shells
+# may be a login shell: chsh refuses one missing from it, and a few daemons
+# check a user's login shell against it. Running bash as a program never
+# consults it, so with zsh as the login shell the entry bought nothing. Should
+# bash ever become the login shell, chsh says so, and the line is:
+#   echo "$(brew --prefix)/bin/bash" | sudo tee -a /etc/shells
 brew install bash
-BASH_PATH="$(brew --prefix)/bin/bash"
-grep -qxF "$BASH_PATH" /etc/shells || echo "$BASH_PATH" | sudo tee -a /etc/shells
 
 # Build tooling. clang comes with the command line tools; gdb is not worth the
 # fight on mac (codesigning, no apple silicon support), use lldb, which means
