@@ -1,0 +1,44 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* ~/.claude/settings.json is Claude Code's user settings, but Claude Code
+       also writes it on its own -- /config and /model, permission grants,
+       plugins enabled per machine, and plugin hooks that repoint keys at
+       their own scripts.  Managing the file outright would wipe all that on
+       the first apply, or drag machine state into this public repo.  Hence a
+       modify-template, as for ~/.codex/config.toml: it merges the managed
+       settings into whatever the live file holds and leaves the rest alone.
+       The settings are plain data in .chezmoidata/claude.toml, with the
+       reasons beside them; this file is only the merge.
+
+       defaults go in first and only where the live file lacks the key, so
+       that a setting naming the same key still wins.  Then the merge
+       rewrites nothing unless a managed key has drifted: Claude Code writes
+       the file in its own key order, and re-serializing it on every apply
+       would leave chezmoi diff permanently showing a reshuffle, with real
+       drift lost in the noise.  stdin is parsed twice because both
+       setValueAtPath and set edit the dict in place: $live keeps the file as
+       Claude Code wrote it, and comparing the two through toJson compares
+       values, sorted the same way on both sides.
+
+       A missing or empty file -- a fresh machine -- starts from an empty
+       dict, since fromJson rejects empty input where fromToml would not.
+       The private_ is for the mode: Claude Code keeps the file at 0600, and
+       without it the pinned umask would make it 0644. */ -}}
+{{- $config := dict -}}
+{{- $live := dict -}}
+{{- if trim .chezmoi.stdin -}}
+{{-   $config = fromJson .chezmoi.stdin -}}
+{{-   $live = fromJson .chezmoi.stdin -}}
+{{- end -}}
+{{- range $key, $value := .claude.defaults -}}
+{{-   if not (hasKey $config $key) -}}
+{{-     $config = set $config $key $value -}}
+{{-   end -}}
+{{- end -}}
+{{- range $path, $value := .claude.settings -}}
+{{-   $config = setValueAtPath $path $value $config -}}
+{{- end -}}
+{{- if and (trim .chezmoi.stdin) (eq (toJson $config) (toJson $live)) -}}
+{{- .chezmoi.stdin -}}
+{{- else -}}
+{{- toPrettyJson $config -}}
+{{- end -}}

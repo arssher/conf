@@ -132,8 +132,9 @@ esac
 # variable anyway, unless given -A.
 #
 # Here rather than in the env of ~/.claude/settings.json: sudo wants an
-# absolute path, which differs between linux and mac, and templating that file
-# would stop `chezmoi re-add` from picking up what Claude Code writes into it.
+# absolute path, which differs between linux and mac, so .chezmoidata/
+# claude.toml would need templating for it -- and here it sits beside the check
+# that the helper is actually there.
 # Above the guard, because those shells inherit SH_ENV_LOADED from the one
 # Claude Code was started from.
 if [ -n "${CLAUDECODE:-}" ] && [ -x "$HOME/.bash_scripts/bin/sudo-askpass" ]; then

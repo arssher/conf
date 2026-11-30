@@ -188,6 +188,29 @@ Codex config:
     chezmoi apply ~/.codex/config.toml
 
 
+Claude Code settings:
+
+  ~/.claude/settings.json is merged the same way: the keys this repo cares
+  about -- model, effort, theme, the commit trailer -- are data in
+  .chezmoidata/claude.toml, reasons beside them, and
+  private_dot_claude/modify_private_settings.json merges them into the live
+  file. Everything else there is the machine's: plugins enabled on one box and
+  not another, permission grants, keys that plugin hooks rewrite. So `chezmoi
+  re-add` does not work on this file. To change a managed key for good, change
+  it in claude.toml; to start managing one Claude Code wrote, add it there.
+
+  claude.toml has two tables. settings are enforced on every apply.
+  defaults are set only while the live file lacks the key, for settings that
+  something else may own on a given machine -- the statusline, which another
+  tool may install there, wrapped by a plugin that repoints statusLine.command
+  at its own script on every prompt.
+
+  As with Codex, a file whose managed keys already match is left byte for
+  byte unchanged; fixing a drifted one rewrites it with sorted keys.
+    chezmoi diff ~/.claude/settings.json
+    chezmoi apply ~/.claude/settings.json
+
+
 Claude Code and the macOS system proxy:
 
   Claude Code reads HTTP_PROXY and HTTPS_PROXY but not the macOS system proxy.

@@ -54,9 +54,10 @@ vscode
 # autoMode key describing this machine's trust boundary -- what is public,
 # where the secrets are, which branch is default -- which the classifier reads
 # before deciding whether to run an action without asking. That is machine
-# state, and per-machine at that, so it belongs here and not in settings.json
-# beside it, which is managed and would carry it to the other box and into a
-# public repo. Written here it also stops losing to a chezmoi apply.
+# state, and per-machine at that, so it belongs here. settings.json beside it
+# would keep it local too now that apply only merges a few keys into that file
+# (.chezmoidata/claude.toml), but there it sits one claude.toml line away from
+# being carried to the other box and into a public repo; here it cannot be.
 .claude/settings.local.json
 
 # What Claude has worked out about me, which this repo being public is no place

@@ -1,0 +1,49 @@
+# Settings merged into the live ~/.claude/settings.json on every apply, by
+# private_dot_claude/modify_private_settings.json -- which holds the merge and
+# nothing else.  Same scheme as codex.toml beside this file, for the same
+# reason: Claude Code writes that file itself -- /config, /model, permission
+# grants, plugins enabled on one machine and not another, and plugin hooks
+# that rewrite their own keys -- so owning it outright would wipe that state
+# on every apply, or drag it into this public repo.
+#
+# Two tables, two strengths:
+#
+#   settings  dotted paths into the file, set on every apply.  Change one in
+#             Claude Code and the next apply flips it back; the way to change
+#             it for good is here.  Removing a key stops managing it, and
+#             leaves the live value wherever it has got to.
+#
+#   defaults  top-level keys, set only while the live file has no such key --
+#             a fresh machine, or one where it was deleted.  For settings that
+#             something else on a machine may legitimately own.
+
+[claude.settings]
+
+# The commit trailer for work Claude helped with.  sessionUrl = false drops the
+# Claude-Session: link Claude Code would add beside it, and the matching link in
+# PR bodies: it resolves only for this account signed in to claude.ai, so in a
+# public repo it is dead weight for everyone else; its id is the claude.ai
+# session's, not the local transcript's, so it is no use to `claude --resume`
+# either; and how long it keeps working is a retention policy, not a promise.
+"attribution.commit" = "Assisted-By: Claude Opus 5 <noreply@anthropic.com>"
+"attribution.sessionUrl" = false
+
+# The alias, as /model writes it, rather than a pinned version: "opus" moves to
+# the newest Opus as releases land, where "claude-opus-5" stayed put.
+"model" = "opus"
+
+# Per model, so it has to name the version the alias currently resolves to;
+# when "opus" moves on, this wants the new id beside or instead of it.
+"modelSettings.claude-opus-5-5.effortLevel" = "xhigh"
+
+"theme" = "dark"
+
+[claude.defaults]
+
+# A default and not a setting, because on some machines the line belongs to
+# someone else: another tool installs its own statusline there, and a plugin
+# hook repoints statusLine.command at its wrapper on every prompt, to append a
+# segment to the line it wrapped.  Enforcing this there would make each apply
+# and the next prompt undo each other, and leave chezmoi diff showing it
+# forever.
+statusLine = { type = "command", command = "bash ~/.claude/statusline-command.sh" }
