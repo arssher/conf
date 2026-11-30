@@ -18,9 +18,11 @@ not fold it into this file.
   change cannot be tested until it is applied.  Committing and pushing still
   wait to be asked for.
 - When the user has edited the live file instead, `chezmoi re-add` brings it
-  back into the source.  Don't copy it over by hand.  Not for the two merged
+  back into the source.  Don't copy it over by hand.  Not for the merged
   files, `~/.claude/settings.json` and `~/.codex/config.toml`: their managed
   keys are data in `.chezmoidata/`, and everything else in them stays local.
+  Nor for Cursor's two on mac, which are rendered from vscode's: edit those
+  instead -- vscode/readme.txt has where.
 - Source names carry attributes: `dot_` for a leading dot, `private_` for 0700,
   `executable_` for +x, a `.tmpl` suffix for templating.  Nested paths need the
   prefix at every level, and a missing one makes chezmoi treat the file as

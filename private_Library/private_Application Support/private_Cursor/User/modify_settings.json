@@ -1,0 +1,41 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Cursor's settings.json: vscode's settings, merged into whatever the
+       live file holds rather than owning it. Cursor is vscode underneath and
+       reads the same keys, so the settings come from the one shared source,
+       .chezmoitemplates/vscode-settings.json; nothing here is a setting.
+
+       Merged, the way ~/.claude/settings.json is, and not owned the way
+       vscode's own settings.json is: keys that Cursor, its extensions or
+       anything else on the machine put in this file are that machine's
+       business, and owning it would wipe them on every apply. Each top-level
+       key of the shared settings is set as a whole -- vscode keys are flat
+       dotted names, not paths, and an object value such as "[c]" replaces
+       the live one entirely. A key dropped from the shared file stops being
+       managed here and stays in the live file as it was.
+
+       update.mode is left out: it switches off the editor's own updater,
+       which is a choice made for vscode, not one made for Cursor.
+
+       Both sides are JSONC, hence fromJsonc. The merge rewrites nothing
+       unless a managed key has drifted, so the file keeps Cursor's own layout
+       and comments; a rewrite, when one is needed, comes out as plain sorted
+       JSON, and the comments in it are lost. stdin is parsed twice because
+       set edits the dict in place, so $live keeps the file as it was for the
+       comparison. A missing or empty file -- before Cursor's first launch --
+       starts from an empty dict, since fromJsonc rejects empty input. */ -}}
+{{- $shared := includeTemplate "vscode-settings.json" . | fromJsonc -}}
+{{- $shared = unset $shared "update.mode" -}}
+{{- $config := dict -}}
+{{- $live := dict -}}
+{{- if trim .chezmoi.stdin -}}
+{{-   $config = fromJsonc .chezmoi.stdin -}}
+{{-   $live = fromJsonc .chezmoi.stdin -}}
+{{- end -}}
+{{- range $key, $value := $shared -}}
+{{-   $config = set $config $key $value -}}
+{{- end -}}
+{{- if and (trim .chezmoi.stdin) (eq (toJson $config) (toJson $live)) -}}
+{{- .chezmoi.stdin -}}
+{{- else -}}
+{{- toPrettyJson $config -}}
+{{- end -}}

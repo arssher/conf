@@ -46,7 +46,10 @@
                 :terminals ["^com\\.mitchellh\\.ghostty$"
                             "^com\\.googlecode\\.iterm2$"
                             "^com\\.apple\\.Terminal$"]
-                :vscode    ["^com\\.microsoft\\.VSCode$"]
+                ;; Cursor beside vscode: it is vscode underneath and is applied
+                ;; the same keybindings.json. Its bundle id is its packager's.
+                :vscode    ["^com\\.microsoft\\.VSCode$"
+                            "^com\\.todesktop\\.230313mzl4w4u92$"]
                 ;; The terminals plus vscode, as one set rather than
                 ;; [:terminals :vscode] in the rule below. goku emits one
                 ;; condition per keyword and karabiner ANDs conditions, so two
@@ -57,7 +60,8 @@
                 :tabapps   ["^com\\.mitchellh\\.ghostty$"
                             "^com\\.googlecode\\.iterm2$"
                             "^com\\.apple\\.Terminal$"
-                            "^com\\.microsoft\\.VSCode$"]
+                            "^com\\.microsoft\\.VSCode$"
+                            "^com\\.todesktop\\.230313mzl4w4u92$"]
                 ;; Both browsers in one set rather than [:firefox :chrome] in
                 ;; the rule, for the reason spelled out at :tabapps above.
                 :browsers  ["^org\\.mozilla\\.firefox$"
@@ -125,7 +129,7 @@
   ;; ghostty binds alt+m and alt+comma to previous_tab and next_tab. This has
   ;; to live here rather than in ghostty keybinds, because ghostty's super
   ;; modifier has no left/right form and right cmd must keep cmd+m minimise.
-  {:des "tab switching in terminals and vscode"
+  {:des "tab switching in terminals, vscode and Cursor"
    :rules [[:!Cm     :!Om     :tabapps]
            [:!Ccomma :!Ocomma :tabapps]]}
 
@@ -136,7 +140,7 @@
   ;; linux. Letters, so option+shift+arrow and vscode's duplicate-line are left
   ;; alone. :!OSi is left_option + left_shift + i, matching the json; the from
   ;; side needs the long form because its shift is karabiner's plain "shift".
-  {:des "move lines in vscode"
+  {:des "move lines in vscode and Cursor"
    :rules [[{:key :i :modi {:mandatory [:left_command :shift]}} :!OSi :vscode]
            [{:key :k :modi {:mandatory [:left_command :shift]}} :!OSk :vscode]]}
 

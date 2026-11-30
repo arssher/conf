@@ -138,7 +138,9 @@ Shortcuts:
     serves the suggest widget, lists and notebooks at once, where linux needs
     an alt+i binding for each. Its header lists what karabiner covers, so what
     is missing from it is missing on purpose. Settings Sync must leave settings
-    and keybindings out, or it and chezmoi overwrite each other.
+    and keybindings out, or it and chezmoi overwrite each other. Cursor, on
+    mac, gets the mac keybindings and the shared settings too, the settings
+    merged into its own file rather than owning it.
   - ~/.zshrc
   - libedit's ~/.editrc
   - linux outside emacs through xremap, see below

@@ -14,6 +14,13 @@ themselves live where chezmoi applies them from.
     macos  ~/Library/Application Support/Code/User/settings.json
            <- "private_Library/.../private_Code/User/settings.json.tmpl"
 
+  Cursor, vscode underneath, gets both on mac, from the same sources:
+    keybindings.json  ~/Library/Application Support/Cursor/User/
+                      <- "private_Library/.../private_Cursor/User/
+                         keybindings.json.tmpl", which renders the mac
+                         vscode file verbatim
+    settings.json     merged, not owned, by modify_settings.json beside it
+
 Each keybindings file is .chezmoiignore'd on the other platform. The mac file
 is the shorter of the two: karabiner turns the gestures into standard macOS
 keys before vscode sees them, so the per-widget bindings the linux file needs
@@ -56,6 +63,31 @@ own was overwritten. A machine that does have one wants comparing first.
 One template trap: use {{- if }} and {{- end }}, which trim to the left. The
 right-trimming {{ if -}} form eats the indentation of the line that follows the
 block, and the result is valid JSON that looks mangled.
+
+
+Cursor, mac only for now.
+
+Cursor is vscode underneath: the same command ids, the same settings keys, the
+same keybindings.json schema. So it takes vscode's config rather than a copy
+of its own that would drift.
+
+keybindings.json is a one-line template that includes the mac vscode file as
+it is. Edit the vscode one: re-add works there, and not on a template. Karabiner
+lists Cursor's bundle id beside vscode's in the two rules scoped to vscode, so
+the left cmd gestures this file expects reach Cursor too.
+
+settings.json is merged rather than owned, the way ~/.claude/settings.json is.
+Keys that Cursor, its extensions or anything else on the machine put there
+stay; each top-level key of .chezmoitemplates/vscode-settings.json is set over
+them, all but update.mode, vscode's choice to switch its updater off. A file
+whose managed keys already match is left byte for byte, comments included; a
+drifted one is rewritten as plain sorted JSON, and its comments are lost. The
+template's header has the rest.
+  chezmoi diff "$HOME/Library/Application Support/Cursor/User/settings.json"
+
+So a setting changed in Cursor's UI stays machine-local, and one changed to a
+managed key is put back by the next apply. To change one for good, change it in
+the shared settings, which changes vscode's too.
 
 
 Settings Sync stays ON, with Settings and Keyboard Shortcuts taken out of it.

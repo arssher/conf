@@ -1,0 +1,11 @@
+{{- /* Cursor's keybindings are vscode's mac ones, verbatim: Cursor is vscode
+       underneath, with the same command ids and the same keybindings.json
+       schema, and karabiner feeds it the same keys -- its rules list Cursor's
+       bundle id beside vscode's. So this renders the vscode file rather than
+       keeping a copy that would drift from it. Edit that one,
+       private_Library/private_Application Support/private_Code/User/
+       keybindings.json; `chezmoi re-add` works there and not here, since this
+       is a template. include reads the file as it is, with no template
+       processing, so its // comments arrive intact -- keybindings.json is
+       JSONC. */ -}}
+{{ include "private_Library/private_Application Support/private_Code/User/keybindings.json" -}}
