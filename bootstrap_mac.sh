@@ -413,6 +413,18 @@ brew install --cask google-chrome visual-studio-code slack iterm2
 # No screenshot app here any more: the capture, annotate and copy flow is
 # built-in now, and lives with the defaults writes above.
 
+# BetterDisplay, to switch off the built-in screen when external monitors are
+# attached, lid open. macOS offers no way short of closing the lid, and
+# brightness at zero still leaves a desktop that the cursor and new windows
+# land on. BetterDisplay disconnects the screen outright, and on Apple silicon
+# can do so by itself whenever an external display connects. The settings are
+# in the app, not here.
+#
+# The cask declares auto_updates: the app updates itself, and `brew upgrade`
+# leaves it alone unless given --greedy. It also puts betterdisplaycli on
+# PATH, for scripting the same switches.
+brew install --cask betterdisplay
+
 # mu/mu4e, and pass for secrets
 brew install mu isync pass
 
