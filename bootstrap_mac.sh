@@ -452,6 +452,14 @@ brew install --cask google-chrome visual-studio-code slack iterm2
 # PATH, for scripting the same switches.
 brew install --cask betterdisplay
 
+# MeetingBar: the next meeting in the menu bar with a countdown, joined with a
+# click or a hotkey rather than by digging the link out of the invite. Read
+# the calendars through macOS Calendar -- add the account in System Settings
+# -> Internet Accounts with Calendars on, then pick it in MeetingBar's
+# settings -- rather than through its own Google sign-in, so no app of its
+# own holds a token to the account. Its Notifications tab can auto-join.
+brew install --cask meetingbar
+
 # mu/mu4e, and pass for secrets
 brew install mu isync pass
 
