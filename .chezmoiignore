@@ -45,6 +45,11 @@ vscode
 .config/karabiner/karabiner.edn
 .config/karabiner/AGENTS.md
 
+# The karabiner config itself, as edited: private_karabiner.json.tmpl makes the
+# live karabiner.json from it, so the base never lands in $HOME under its own
+# name.
+.config/karabiner/karabiner.base.json
+
 # elpa packages, should a stray copy ever appear in the source tree -- see the
 # .gitignore note on how loading the source init.el puts them there. Target
 # paths, so ".emacs.d/elpa": the source spelling would match nothing and the

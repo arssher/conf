@@ -146,6 +146,15 @@ Shortcuts:
   - linux outside emacs through xremap, see below
   - macos whenever possible through karabiner remaps:
 
+  The rules are private_dot_config/private_karabiner/karabiner.base.json:
+  edit that. private_karabiner.json.tmpl beside it makes the live
+  karabiner.json, the base unchanged unless the machine has a
+  ~/.config/karabiner/karabiner.local.json, which can make one app behave like
+  another -- a second terminal like ghostty, say -- and add rules of its own
+  ahead of the base's. The template's header documents the format. Being a
+  template, it takes no `chezmoi re-add`: carry a live edit into the base by
+  hand.
+
   private_dot_config/private_karabiner/karabiner.edn is the same rules in
   goku's EDN form. Kept for clarity: json has nowhere to put a comment, so
   the rationale sits inside the "description" fields karabiner shows in its

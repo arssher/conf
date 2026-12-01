@@ -1,7 +1,8 @@
 ;; ergoemacs, as goku would write it.
 ;;
-;; NOT LIVE. karabiner.json beside this file is the config karabiner reads;
-;; nothing generates it from here, and .chezmoiignore keeps this out of $HOME.
+;; NOT LIVE. karabiner.base.json beside this file is what karabiner's config
+;; is made from; nothing generates it from here, and .chezmoiignore keeps this
+;; out of $HOME.
 ;; Kept for clarity, and so it has to be updated by hand when the json
 ;; changes. readme.txt says why it is kept; the rest of this header is what
 ;; to watch for if it is ever revived.

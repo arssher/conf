@@ -1,0 +1,49 @@
+{{- /*
+  ~/.config/karabiner/karabiner.json, made from karabiner.base.json beside
+  this file. That is the config to edit; this only assembles it.
+
+  Without ~/.config/karabiner/karabiner.local.json, the usual case, the
+  output is karabiner.base.json byte for byte.
+
+  With it, a machine adds to the rules without this repo knowing what. The
+  local file is JSON with two optional keys, merged in by jq, which macOS
+  ships as /usr/bin/jq. A malformed local file is loud, not silent: jq
+  fails and chezmoi stops with its error.
+
+    {
+      "same_as": { "^com\\.mitchellh\\.ghostty$": ["^com\\.example\\.someterm$"] },
+      "rules": [ ...complex_modifications rules, as in the base... ]
+    }
+
+  same_as makes one app behave like another. Each value is added right
+  after its key wherever the key appears in a bundle_identifiers list, in
+  frontmost_application_if and _unless conditions alike, so the app named
+  gets every rule the key's app gets, and is exempted where it is exempted.
+  The keys are the regexes exactly as the base spells them. It follows the
+  base: a rule added or changed there reaches both apps, with no copy to
+  keep in step.
+
+  rules go ahead of the base's own, in every profile. Karabiner applies the
+  first manipulator that matches, so a rule here beats the base's for the
+  same key -- which is also how to take a key back from what same_as
+  inherited: match it for that app alone and send it on unchanged.
+
+  What this costs. `chezmoi re-add` skips templates, so a live edit -- one
+  made in karabiner's own settings UI included, which writes karabiner.json
+  -- has to be carried into karabiner.base.json by hand. And with a local
+  file the live config is jq's formatting, not the base's: compare the two
+  through `jq .`, not a plain diff. The local file belongs to whatever puts
+  it there; chezmoi only re-renders this on apply, so after changing it run
+  `chezmoi apply ~/.config/karabiner/karabiner.json`.
+*/ -}}
+{{- $local := joinPath .chezmoi.homeDir ".config/karabiner/karabiner.local.json" -}}
+{{- if stat $local -}}
+{{-   output "jq" "--slurpfile" "local" $local `
+        ($local[0].same_as // {}) as $same
+        | (.. | objects | select(has("bundle_identifiers")) | .bundle_identifiers)
+            |= [.[] | ., ($same[.] // [])[]]
+        | .profiles[].complex_modifications.rules |= ($local[0].rules // []) + .
+      ` (joinPath .chezmoi.sourceDir "private_dot_config/private_karabiner/karabiner.base.json") -}}
+{{- else -}}
+{{-   include "private_dot_config/private_karabiner/karabiner.base.json" -}}
+{{- end -}}

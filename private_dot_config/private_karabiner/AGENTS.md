@@ -1,6 +1,6 @@
 # Checking karabiner.edn against karabiner.json
 
-`karabiner.edn` is a hand-maintained mirror of `private_karabiner.json`,
+`karabiner.edn` is a hand-maintained mirror of `karabiner.base.json`,
 written in [goku](https://github.com/yqrashawn/GokuRakuJoudo)'s EDN.  Nothing
 compiles one from the other -- see readme.txt for why the migration was not
 taken -- so the two drift apart the moment one is edited alone.
@@ -88,9 +88,14 @@ cd "$W"
 mkdir -p jail/home/.config/karabiner
 cp /path/to/chezmoi/private_dot_config/private_karabiner/karabiner.edn \
    jail/home/.config/karabiner.edn          # note: NOT inside karabiner/
-cp ~/.config/karabiner/karabiner.json now.json
+cp /path/to/chezmoi/private_dot_config/private_karabiner/karabiner.base.json \
+   now.json
 cp now.json jail/home/.config/karabiner/karabiner.json   # goku READS this
 ```
+
+Compare against the base, not the live `~/.config/karabiner/karabiner.json`:
+on a machine with a `karabiner.local.json` the live file carries that
+machine's additions too, and they are not in the edn.
 
 That last copy is not optional, and the dry run is why it is easy to miss. Even
 with `-d`, goku's `update-to-karabiner-json` opens
