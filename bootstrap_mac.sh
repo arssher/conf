@@ -276,6 +276,11 @@ fi
 #     defaults write "$d" TrackpadThreeFingerVertSwipeGesture -int 0
 # done
 
+# Night Shift, by hand: System Settings -> Displays -> Night Shift, Schedule:
+# Sunset to Sunrise (needs Location Services). Nothing scriptable holds it --
+# no defaults key, no command; the only way in is a private framework, too much
+# machinery for one switch. Revisit if a supported way appears.
+
 # Secrets, history and work-specific scripts are not in the repo. Once whatever
 # syncs the private directory is up and CONFPATH points at it, its own README
 # has the restore steps; the scripts are in $CONFPATH/bin. restore_de.sh there
