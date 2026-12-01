@@ -398,6 +398,20 @@ brew install readline zlib icu4c openssl@3 gettext libxml2 libxslt \
      bison flex docbook docbook-xsl fop
 # export PATH="$BREW/opt/bison/bin:$BREW/opt/flex/bin:$PATH"
 
+# A PostgreSQL to run and to connect with, psql and pg_dump among it, apart
+# from any built from source. The latest major. Versioned formulae are
+# keg-only -- installed, not linked into $BREW -- so the link is what puts this
+# one on PATH; its headers and libraries stay in postgresql and postgresql@19
+# subdirectories of $BREW/include and $BREW/lib, out of the compiler's way
+# when postgres is built from source. Not libpq for the client alone: linked,
+# that lays postgres's internal headers and libpgport straight into
+# $BREW/include and $BREW/lib. Installing makes a cluster in
+# $BREW/var/postgresql@19 and starts nothing; `brew services start
+# postgresql@19` runs it at login. A new major is a new formula, and its
+# cluster needs pg_upgrade from this one.
+brew install postgresql@19
+brew link postgresql@19
+
 # The two zsh plugins .zshrc looks for: autosuggestions greys in the rest of a
 # matching history line as you type, syntax-highlighting colours the line and
 # reddens a command that does not resolve. .zshrc sources each from whichever
