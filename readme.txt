@@ -196,11 +196,17 @@ Shortcuts:
 
   karabiner also takes anything on the left cmd layer, even for a single app,
   because apps cannot tell left cmd from right: a gesture on left cmd that
-  leaves right cmd its usual meaning can only be made below them. It does as
-  little as it can there -- turns the gesture into a plain option or ctrl
-  combination and lets the app bind that, as left cmd + m becomes option+m
-  for tab switching. Linux needs no such step: left alt is the gesture key
-  there, and xremap passes alt+letter through for the app to bind.
+  leaves right cmd its usual meaning can only be made below them. Linux needs
+  no such step: left alt is the gesture key there, and xremap passes
+  alt+letter through for the app to bind.
+
+  Whatever karabiner takes, it maps straight to the app's own default key,
+  rather than to a new key the app then has to bind: one layer of
+  indirection less, and nothing in the app's config. Left cmd + b becomes
+  vscode's cmd+p for quick open. A plain option combination bound in the app
+  is the fallback, where the default is taken or one rule serves several
+  apps: left cmd + m becomes option+m for tab switching in terminals and
+  vscode alike.
 
   The app takes the rest: its own commands, on option and ctrl combinations
   it sees unambiguously, kept in step with the linux file. Putting one of them

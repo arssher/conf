@@ -22,9 +22,12 @@
 //   cmd+e/r       option+backspace / delete  delete a word
 //   cmd+g         ctrl+K                     Delete All Right, i.e. kill line
 //   cmd+G         cmd+backspace              Delete All Left
+//   cmd+b         cmd+p                      quick open
+//   cmd+B/F       ctrl+- / ctrl+shift+-      navigate back / forward
 // So the linux file's alt+i/j/k/l and their widget variants, alt+u/o, alt+d,
-// alt+e/r, alt+h, shift+alt+h, alt+n and alt+shift+n have no counterpart here
-// on purpose. See the karabiner rules for the reasoning behind each.
+// alt+e/r, alt+h, shift+alt+h, alt+n and alt+shift+n, alt+b and shift+alt+b/f
+// have no counterpart here on purpose. See the karabiner rules for the
+// reasoning behind each.
 [
     // ---------------------------------------------------------------
     // The one place karabiner's output collides with vscode's own keys.
@@ -49,12 +52,14 @@
     },
 
     // ---------------------------------------------------------------
-    // Fed by karabiner rules scoped to vscode, so these five are spelled
+    // Fed by karabiner rules scoped to vscode, so these four are spelled
     // exactly as in the linux file: left cmd + m/comma arrive as option +
-    // m/comma, left cmd + shift + i/k as option + shift + i/k, left cmd + b as
-    // option + b. The detour through option is what keeps right cmd native --
-    // vscode cannot tell the two cmd keys apart, so a cmd+m binding here would
-    // cost minimise on both.
+    // m/comma, left cmd + shift + i/k as option + shift + i/k. The detour
+    // through option is what keeps right cmd native -- vscode cannot tell the
+    // two cmd keys apart, so a cmd+m binding here would cost minimise on both.
+    // Karabiner sends vscode's own key instead where it has a free one, as for
+    // quick open; these have none -- tab switching shares its rule with the
+    // terminals, and Move Line's own key is taken, as above.
     {
         "key": "alt+m",
         "command": "workbench.action.previousEditor"
@@ -73,18 +78,14 @@
         "command": "editor.action.moveLinesDownAction",
         "when": "editorTextFocus && !editorReadonly"
     },
-    {
-        "key": "alt+b",
-        "command": "workbench.action.quickOpen"
-    },
 
     // ---------------------------------------------------------------
     // Not part of the ergoemacs scheme and not touched by karabiner: ctrl and
     // option combinations that arrive as typed on either platform. Copied from
     // the linux file, and they have to stay in step with it by hand. On linux
     // the option ones are left alt gestures like any other; here they are
-    // pressed as option+letter, since a karabiner forward from left cmd, as
-    // alt+b above has, costs that letter's cmd shortcut on the left key.
+    // pressed as option+letter. Moving one to left cmd, as quick open went to
+    // left cmd + b, costs that letter's cmd shortcut on the left key;
     // readme.txt's Shortcuts section has the rule.
     //
     // The linux file's two unbinds are not copied, and cannot be: it removes
@@ -117,14 +118,6 @@
     {
         "key": "alt+a",
         "command": "workbench.action.focusActiveEditorGroup"
-    },
-    {
-        "key": "shift+alt+b",
-        "command": "workbench.action.navigateBack"
-    },
-    {
-        "key": "shift+alt+f",
-        "command": "workbench.action.navigateForward"
     },
     {
         "key": "alt+f9",

@@ -145,11 +145,15 @@
    :rules [[{:key :i :modi {:mandatory [:left_command :shift]}} :!OSi :vscode]
            [{:key :k :modi {:mandatory [:left_command :shift]}} :!OSk :vscode]]}
 
-  ;; keybindings.json binds option+b to quick open, as alt+b is on linux. An
-  ;; app's own command, here only because it is on the left cmd layer; it
-  ;; costs left cmd + b vscode's toggle sidebar, which right cmd + b keeps.
-  {:des "quick open in vscode and Cursor: left cmd + b"
-   :rules [[:!Cb :!Ob :vscode]]}
+  ;; vscode's own mac keys for quick open, navigate back and forward: cmd+p,
+  ;; ctrl+- and ctrl+shift+-, which are alt+b and shift+alt+b/f on linux. An
+  ;; app's own commands, here only because they are on the left cmd layer; the
+  ;; left key gives up vscode's toggle sidebar, run build task and find in
+  ;; files, which right cmd keeps. Shifted ones in the long form, as move lines.
+  {:des "quick open, back and forward in vscode and Cursor: left cmd + b, B, F"
+   :rules [[:!Cb :!Cp :vscode]
+           [{:key :b :modi {:mandatory [:left_command :shift]}} :!Thyphen  :vscode]
+           [{:key :f :modi {:mandatory [:left_command :shift]}} :!TShyphen :vscode]]}
 
   ;; cmd+option+arrow is previous/next tab in firefox and in chrome alike.
   ;; Not ctrl+tab, which can be set to recently-used order rather than

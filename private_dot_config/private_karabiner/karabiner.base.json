@@ -572,7 +572,7 @@
                         ]
                     },
                     {
-                        "description": "quick open in vscode and Cursor: left cmd + b becomes left option + b, which vscode's keybindings.json binds to quick open, as alt+b is on linux. A command of one app rather than a gesture, here only because it sits on the left cmd layer, and no app can tell left cmd from right: left cmd + b gives up vscode's toggle sidebar, which right cmd + b keeps. readme.txt's Shortcuts section has the rule for what goes in karabiner.",
+                        "description": "quick open, back and forward in vscode and Cursor: left cmd + b becomes cmd+p, and left cmd + shift + b and f become ctrl+- and ctrl+shift+- -- vscode's own mac keys for quick open, navigate back and navigate forward, so keybindings.json needs nothing for them. On linux they are alt+b and shift+alt+b/f. Commands of one app rather than gestures, here only because they sit on the left cmd layer, and no app can tell left cmd from right: the left key gives up vscode's toggle sidebar, run build task and find in files, which right cmd keeps. readme.txt's Shortcuts section has the rule for what goes in karabiner.",
                         "manipulators": [
                             {
                                 "conditions": [
@@ -590,8 +590,52 @@
                                 },
                                 "to": [
                                     {
-                                        "key_code": "b",
-                                        "modifiers": ["left_option"]
+                                        "key_code": "p",
+                                        "modifiers": ["left_command"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.microsoft\\.VSCode$",
+                                            "^com\\.todesktop\\.230313mzl4w4u92$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "b",
+                                    "modifiers": { "mandatory": ["left_command", "shift"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "hyphen",
+                                        "modifiers": ["left_control"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.microsoft\\.VSCode$",
+                                            "^com\\.todesktop\\.230313mzl4w4u92$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "f",
+                                    "modifiers": { "mandatory": ["left_command", "shift"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "hyphen",
+                                        "modifiers": ["left_control", "left_shift"]
                                     }
                                 ],
                                 "type": "basic"
