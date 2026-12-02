@@ -109,8 +109,9 @@
 ;;   option    -> none, left to the system so it still composes (c) and --
 ;;   right cmd -> Super, which keeps the stock s-c/s-v/s-s/s-q
 ;; Karabiner does the same split for every other app, by remapping left cmd
-;; and excluding Emacs by bundle id; here it is emacs' own job. Nothing in
-;; this config binds s-, and the one H- use below is internal to
+;; and excluding Emacs by bundle id; here it is emacs' own job. The one s-
+;; binding in this config is s-f, swiper as on C-f, so right cmd + f finds
+;; here as cmd+f does in every other app; the one H- use below is internal to
 ;; input-decode-map, so neither collides.
 ;;
 ;; featurep rather than window-system: the latter is nil until a graphical
@@ -226,6 +227,7 @@
 (global-set-key (kbd "C-d") 'duplicate-line)
 (global-set-key (kbd "M-f") 'delete-forward-char) ; ergo
 (global-set-key (kbd "C-f") 'swiper) ; ergo
+(global-set-key (kbd "s-f") 'swiper) ; right cmd + f on mac, in place of isearch
 (global-set-key (kbd "M-g") 'kill-line) ; kill the rest of the line; ergo
 (global-set-key (kbd "M-G") '(lambda () (interactive) (kill-line 0))) ; kill the line up to the cursor, ergo
 (global-set-key (kbd "M-h") 'move-beginning-of-line) ; ergo
