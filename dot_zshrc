@@ -658,7 +658,11 @@ unset _f
 # that the plugin declares as it loads, and its own defaults are applied with
 # `: ${...:=}', which only fills in what is unset. Assigning afterwards simply
 # overwrites.
-ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=red'
+#
+# Only where the plugin did load. On a machine without it the array does not
+# exist, and the assignment is an error that ends .zshrc on this line, with
+# everything below it, ~/.zshrc.local included, left unread.
+(( ${+ZSH_HIGHLIGHT_STYLES} )) && ZSH_HIGHLIGHT_STYLES[unknown-token]='fg=red'
 
 # ------------------------------------------------------------
 # top in a terminal the system's terminfo does not know -- ghostty's
