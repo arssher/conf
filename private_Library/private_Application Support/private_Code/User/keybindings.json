@@ -49,11 +49,12 @@
     },
 
     // ---------------------------------------------------------------
-    // Fed by karabiner rules scoped to vscode, so these four are spelled
+    // Fed by karabiner rules scoped to vscode, so these five are spelled
     // exactly as in the linux file: left cmd + m/comma arrive as option +
-    // m/comma, left cmd + shift + i/k as option + shift + i/k. The detour
-    // through option is what keeps right cmd native -- vscode cannot tell the
-    // two cmd keys apart, so a cmd+m binding here would cost minimise on both.
+    // m/comma, left cmd + shift + i/k as option + shift + i/k, left cmd + b as
+    // option + b. The detour through option is what keeps right cmd native --
+    // vscode cannot tell the two cmd keys apart, so a cmd+m binding here would
+    // cost minimise on both.
     {
         "key": "alt+m",
         "command": "workbench.action.previousEditor"
@@ -72,14 +73,19 @@
         "command": "editor.action.moveLinesDownAction",
         "when": "editorTextFocus && !editorReadonly"
     },
+    {
+        "key": "alt+b",
+        "command": "workbench.action.quickOpen"
+    },
 
     // ---------------------------------------------------------------
     // Not part of the ergoemacs scheme and not touched by karabiner: ctrl and
     // option combinations that arrive as typed on either platform. Copied from
-    // the linux file, and they have to stay in step with it by hand. These are
-    // pressed as option+letter here, not through the left cmd layer -- no
-    // karabiner rule feeds them, and asking for one would cost the letter's
-    // real cmd shortcut.
+    // the linux file, and they have to stay in step with it by hand. On linux
+    // the option ones are left alt gestures like any other; here they are
+    // pressed as option+letter, since a karabiner forward from left cmd, as
+    // alt+b above has, costs that letter's cmd shortcut on the left key.
+    // readme.txt's Shortcuts section has the rule.
     //
     // The linux file's two unbinds are not copied, and cannot be: it removes
     // the defaults on ctrl+b and ctrl+q, which exist only there. Both commands
@@ -111,10 +117,6 @@
     {
         "key": "alt+a",
         "command": "workbench.action.focusActiveEditorGroup"
-    },
-    {
-        "key": "alt+b",
-        "command": "workbench.action.quickOpen"
     },
     {
         "key": "shift+alt+b",

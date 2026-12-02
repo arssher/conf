@@ -135,10 +135,12 @@ Shortcuts:
     beside each, both from one shared template; vscode/readme.txt has the
     notes. The mac file is the shorter by far, because karabiner turns
     the gestures into standard macOS keys before vscode sees them: a real arrow
-    serves the suggest widget, lists and notebooks at once, where linux needs
-    an alt+i binding for each. Its header lists what karabiner covers, so what
-    is missing from it is missing on purpose. Settings Sync must leave settings
-    and keybindings out, or it and chezmoi overwrite each other. Cursor, on
+    serves the suggest widget, lists and notebooks at once. xremap does the
+    same on linux; the linux file's alt+i binding for each widget is only a
+    fallback for when it is not running. The mac file's header lists what
+    karabiner covers, so what is missing from it is missing on purpose.
+    Settings Sync must leave settings and keybindings out, or it and chezmoi
+    overwrite each other. Cursor, on
     mac, gets the mac keybindings and the shared settings too, the settings
     merged into its own file rather than owning it.
   - ~/.zshrc
@@ -158,7 +160,7 @@ Shortcuts:
   private_dot_config/private_karabiner/karabiner.edn is the same rules in
   goku's EDN form. Kept for clarity: json has nowhere to put a comment, so
   the rationale sits inside the "description" fields karabiner shows in its
-  UI, and the four bundle ids are repeated across twenty-six manipulators.
+  UI, and each bundle id is repeated in every manipulator that needs it.
   NOT migrated -- nothing generates the json from it and .chezmoiignore keeps
   it out of $HOME, so it has to be updated by hand whenever the json changes
   or it goes stale and misleads. Its own header covers the goku syntax.
@@ -178,6 +180,34 @@ Shortcuts:
     chezmoi apply          prints "/etc is behind" -- it never runs sudo
     install_xremap.sh      copies into /etc under sudo, restarts the daemon
   The unit's header has the reasoning; install_xremap.sh pins the version.
+
+  Where a binding goes: karabiner (xremap on linux), or the app.
+
+  karabiner takes what is common: the ergoemacs gestures, and the few
+  commands every app has under a key of its own -- tab switching so far.
+  Made once there, below the apps, they save work in two ways. Across apps:
+  the keys these gestures become -- arrows, Home and End, option+arrow,
+  backspace -- mean the same in every app, so one rule serves them all, where
+  binding the gestures app by app would take a binding in each. And within an
+  app: a real key reaches every part of it at once. vscode moves the cursor on
+  separate bindings in its editor, suggest widget, lists and notebooks; a real
+  arrow covers them all, where a gesture bound in vscode needs one binding for
+  each.
+
+  karabiner also takes anything on the left cmd layer, even for a single app,
+  because apps cannot tell left cmd from right: a gesture on left cmd that
+  leaves right cmd its usual meaning can only be made below them. It does as
+  little as it can there -- turns the gesture into a plain option or ctrl
+  combination and lets the app bind that, as left cmd + m becomes option+m
+  for tab switching. Linux needs no such step: left alt is the gesture key
+  there, and xremap passes alt+letter through for the app to bind.
+
+  The app takes the rest: its own commands, on option and ctrl combinations
+  it sees unambiguously, kept in step with the linux file. Putting one of them
+  on left cmd costs that letter's cmd shortcut on the left key only -- right
+  cmd keeps it -- so it is worth doing when that shortcut is not needed there.
+  Left cmd + b is vscode's quick open that way, and right cmd + b still
+  toggles its sidebar.
 
 Codex config:
 

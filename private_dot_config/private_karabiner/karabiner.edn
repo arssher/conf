@@ -41,8 +41,8 @@
 
 {:profiles {:ergoemacs {:default true :delay 500}}
 
- ;; Named once, used by keyword below. In the json these four bundle ids are
- ;; repeated inside each of the twenty-six manipulators that need them.
+ ;; Named once, used by keyword below. In the json each bundle id is repeated
+ ;; inside every manipulator that needs it.
  :applications {:emacs     ["^org\\.gnu\\.Emacs$"]
                 :terminals ["^com\\.mitchellh\\.ghostty$"
                             "^com\\.googlecode\\.iterm2$"
@@ -144,6 +144,12 @@
   {:des "move lines in vscode and Cursor"
    :rules [[{:key :i :modi {:mandatory [:left_command :shift]}} :!OSi :vscode]
            [{:key :k :modi {:mandatory [:left_command :shift]}} :!OSk :vscode]]}
+
+  ;; keybindings.json binds option+b to quick open, as alt+b is on linux. An
+  ;; app's own command, here only because it is on the left cmd layer; it
+  ;; costs left cmd + b vscode's toggle sidebar, which right cmd + b keeps.
+  {:des "quick open in vscode and Cursor: left cmd + b"
+   :rules [[:!Cb :!Ob :vscode]]}
 
   ;; cmd+option+arrow is previous/next tab in firefox and in chrome alike.
   ;; Not ctrl+tab, which can be set to recently-used order rather than

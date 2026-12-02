@@ -42,6 +42,9 @@
         "command": "editor.action.toggleRenderWhitespace"
     },
     // basic cursor navigation as in my emacs: alt + ijkl, alt + uo
+    // These, down to alt+e/r, are a fallback: xremap turns the left alt
+    // gestures into real keys before vscode sees them, so they fire only when
+    // it is not running. private_dot_config/xremap/config.yml has the mapping.
     // map alt+i
     {
         "key": "alt+i",

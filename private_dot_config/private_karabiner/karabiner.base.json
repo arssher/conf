@@ -572,7 +572,34 @@
                         ]
                     },
                     {
-                        "description": "tab switching in browsers: left cmd + m and left cmd + , become cmd+option+left and cmd+option+right, which are previous and next tab on mac in firefox and chrome alike. Not ctrl+tab, which can be set to recently-used order rather than positional. Same deal as the terminal rule: left cmd only, so right cmd keeps cmd+m minimise and cmd+, settings. Yet another browser is another bundle id in both lists below.",
+                        "description": "quick open in vscode and Cursor: left cmd + b becomes left option + b, which vscode's keybindings.json binds to quick open, as alt+b is on linux. A command of one app rather than a gesture, here only because it sits on the left cmd layer, and no app can tell left cmd from right: left cmd + b gives up vscode's toggle sidebar, which right cmd + b keeps. readme.txt's Shortcuts section has the rule for what goes in karabiner.",
+                        "manipulators": [
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.microsoft\\.VSCode$",
+                                            "^com\\.todesktop\\.230313mzl4w4u92$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "b",
+                                    "modifiers": { "mandatory": ["left_command"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "b",
+                                        "modifiers": ["left_option"]
+                                    }
+                                ],
+                                "type": "basic"
+                            }
+                        ]
+                    },
+                    {
+                        "description": "tab switching in browsers:left cmd + m and left cmd + , become cmd+option+left and cmd+option+right, which are previous and next tab on mac in firefox and chrome alike. Not ctrl+tab, which can be set to recently-used order rather than positional. Same deal as the terminal rule: left cmd only, so right cmd keeps cmd+m minimise and cmd+, settings. Yet another browser is another bundle id in both lists below.",
                         "manipulators": [
                             {
                                 "conditions": [
