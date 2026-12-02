@@ -6,12 +6,18 @@
 # that rewrite their own keys -- so owning it outright would wipe that state
 # on every apply, or drag it into this public repo.
 #
-# Two tables, two strengths:
+# Three tables, three strengths:
 #
 #   settings  dotted paths into the file, set on every apply.  Change one in
 #             Claude Code and the next apply flips it back; the way to change
 #             it for good is here.  Removing a key stops managing it, and
 #             leaves the live value wherever it has got to.
+#
+#   ensure    lists that others add to as well, by section and key.  Each
+#             entry here is appended when the live list lacks it, compared
+#             whole; the entries already there stay, in their order.
+#             Removing one here stops adding it but leaves it in the live
+#             file, to delete by hand.
 #
 #   defaults  top-level keys, set only while the live file has no such key --
 #             a fresh machine, or one where it was deleted.  For settings that
@@ -38,12 +44,13 @@
 
 "theme" = "dark"
 
+[claude.ensure.hooks]
+
 # Keeps the sudo wrapper first on PATH in Claude Code's shell commands, which
-# ~/.sh_env cannot do alone; the script says why.  This owns the whole
-# SessionStart list in the user settings: a SessionStart hook added there by
-# hand or by /hooks would be replaced on the next apply, so add it here
-# instead.  Hooks that plugins bring live elsewhere and are untouched.
-"hooks.SessionStart" = [
+# ~/.sh_env cannot do alone; the script says why.  Ensured rather than set:
+# other programs install their own SessionStart hooks in the same list, and
+# setting the list would drop theirs on every apply.
+SessionStart = [
   { hooks = [ { type = "command", command = "sh ~/.claude/hooks/session-env.sh" } ] },
 ]
 

@@ -10,7 +10,11 @@
        reasons beside them; this file is only the merge.
 
        defaults go in first and only where the live file lacks the key, so
-       that a setting naming the same key still wins.  Then the merge
+       that a setting naming the same key still wins.  ensure entries come
+       next: each is appended to its list -- section, then key, as in
+       hooks.SessionStart -- unless an equal entry is already there.  Equal
+       means equal as JSON, since toJson sorts keys, so an entry from TOML
+       compares fine with one Claude Code wrote.  Then the merge
        rewrites nothing unless a managed key has drifted: Claude Code writes
        the file in its own key order, and re-serializing it on every apply
        would leave chezmoi diff permanently showing a reshuffle, with real
@@ -32,6 +36,21 @@
 {{- range $key, $value := .claude.defaults -}}
 {{-   if not (hasKey $config $key) -}}
 {{-     $config = set $config $key $value -}}
+{{-   end -}}
+{{- end -}}
+{{- range $section, $lists := .claude.ensure -}}
+{{-   range $key, $entries := $lists -}}
+{{-     $current := dig $section $key (list) $config -}}
+{{-     $seen := list -}}
+{{-     range $entry := $current -}}
+{{-       $seen = append $seen (toJson $entry) -}}
+{{-     end -}}
+{{-     range $entry := $entries -}}
+{{-       if not (has (toJson $entry) $seen) -}}
+{{-         $current = append $current $entry -}}
+{{-       end -}}
+{{-     end -}}
+{{-     $config = setValueAtPath (printf "%s.%s" $section $key) $current $config -}}
 {{-   end -}}
 {{- end -}}
 {{- range $path, $value := .claude.settings -}}

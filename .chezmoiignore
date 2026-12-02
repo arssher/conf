@@ -146,3 +146,12 @@ Library/**
 # settingsSync.keybindingsPerPlatform setting defaults to true, which keeps the
 # two platforms apart but does not stop sync writing this file. Sync's own
 # Configure dialog takes the two out; vscode/readme.txt has how.
+
+# Machine-local ignores: ~/.config/chezmoi/ignore.local, if it exists, lists
+# more target patterns, one per line as here, for a machine that must not get
+# some of these files -- one where something else already owns them, say.
+# This repo does not manage that file; readme.txt lists the local files.
+{{ $localIgnore := joinPath .chezmoi.homeDir ".config/chezmoi/ignore.local" -}}
+{{ if stat $localIgnore -}}
+{{ include $localIgnore }}
+{{ end -}}

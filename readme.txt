@@ -241,6 +241,20 @@ Content kept outside this repo:
 
   A separate private directory holds what does not belong in git here.
 
+  Machine-local files: what one machine needs and no other should get goes in
+  a file this repo reads if it exists but never manages, so that something
+  else on that machine can supply it:
+    ~/.gitconfig.local                 included last by .gitconfig
+    ~/.zshrc.local                     sourced last by .zshrc
+    ~/.zshenv.local                    sourced last by .zshenv; keep it silent
+    ~/.config/chezmoi/ignore.local     more .chezmoiignore patterns, for a
+                                       machine that must not get some files
+    ~/.config/karabiner/karabiner.local.json
+                                       merged into karabiner.json, see the
+                                       karabiner notes above
+  An installer that appends to .zshrc -- a completion line, say -- belongs in
+  ~/.zshrc.local instead: move the line there, then apply.
+
 
 Things done on fresh Debian install:
 

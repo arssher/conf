@@ -14,3 +14,7 @@
 # -- if it shows up in `chezmoi diff`, that is where it came from.
 
 [ -f "$HOME/.sh_env" ] && . "$HOME/.sh_env"
+
+# Machine-local environment: ~/.zshenv.local, which this repo does not manage.
+# Under the same rule as above -- silent. readme.txt lists the local files.
+[ -r "$HOME/.zshenv.local" ] && . "$HOME/.zshenv.local"

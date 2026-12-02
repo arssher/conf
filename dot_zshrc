@@ -714,3 +714,9 @@ claude() {
   "$HOME/.local/bin/claude-system-proxy" "$@"
 }
 # <<< Claude Code macOS system proxy <<<
+
+# ------------------------------------------------------------
+# Machine-local additions: ~/.zshrc.local, which this repo does not manage,
+# for what one machine needs and no other should get. Last, so it can adjust
+# anything above. readme.txt lists the local files.
+[ -r ~/.zshrc.local ] && source ~/.zshrc.local
