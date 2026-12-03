@@ -39,6 +39,15 @@
 ;; and :modi, not :key_code and :modifiers; goku takes the karabiner spelling
 ;; without complaint and emits an empty "from", matching nothing.
 
+;; Not mirrored here: the json profile's "devices" entry, a device setting
+;; rather than a rule, which goku has no form for. It flips the Logitech M520
+;; mouse's vertical wheel (vendor 1133, product 49314) to the traditional
+;; direction, wheel down = page down, while the trackpad keeps macOS's
+;; natural scrolling; macOS has one switch for both. "ignore": false is part
+;; of it: karabiner leaves pointing devices alone unless told otherwise.
+;; Another mouse is another entry, its ids from karabiner_cli
+;; --list-connected-devices.
+
 {:profiles {:ergoemacs {:default true :delay 500}}
 
  ;; Named once, used by keyword below. In the json each bundle id is repeated
