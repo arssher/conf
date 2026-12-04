@@ -445,6 +445,11 @@
 ;; returning to editing. Binding f7 to markdown-ts-mode in the view map makes
 ;; the pair a round trip.
 (with-eval-after-load "markdown-ts-mode"
+  ;; RET makes the next list item, M-RET continues the current one: the
+  ;; mode's own two, swapped. ars-markdown.el says why, and what RET does on
+  ;; an empty item.
+  (define-key markdown-ts-mode-map (kbd "RET") 'ars-markdown-ts-return)
+  (define-key markdown-ts-mode-map (kbd "M-RET") 'markdown-ts-newline)
   (define-key markdown-ts-mode-map (kbd "<f6>") 'markdown-ts-toggle-hide-markup)
   (define-key markdown-ts-mode-map (kbd "<f7>") 'markdown-ts-view-mode)
   (define-key markdown-ts-view-mode-map (kbd "<f6>") 'markdown-ts-toggle-hide-markup)

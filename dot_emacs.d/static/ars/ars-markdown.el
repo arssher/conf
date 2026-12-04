@@ -86,5 +86,45 @@ matches once it has been done."
                           setting))
                       treesit-simple-imenu-settings)))
 
+;; RET in a list makes the next item. markdown-ts-mode's own RET,
+;; markdown-ts-newline, continues the current item instead: it indents the new
+;; line to the item's text, so a fresh line lands under the text rather than
+;; under the marker, and only a second RET leaves the list. Its new-item
+;; command is on M-RET; this puts it on RET, and init.el moves the
+;; continuation to M-RET in its place.
+;;
+;; Two lines go to markdown-ts-newline even in a list, because new-item does
+;; the wrong thing on them. A blank one, typically the continuation indent left
+;; by M-RET, where new-item would put an empty item above; markdown-ts-newline
+;; ends the list there, the only way the grammar knows. And an item with
+;; nothing after its marker, where new-item would only stack a second empty
+;; item: RET there removes the marker and leaves the list, as most editors do.
+;; That one is matched by text and first, since the grammar does not see a
+;; bare marker as a list item at all. A task item's next item gets an empty
+;; box of its own, which new-item leaves out.
+(defun ars-markdown-ts-return ()
+  "Start the next list item, or end the list on an empty one.
+Outside a list, and on a blank line inside one, do what
+`markdown-ts-newline' does."
+  (interactive)
+  (cond
+   ((save-excursion
+      (beginning-of-line)
+      ;; Quote prefix, marker, an optional task box, nothing else.
+      (looking-at "\\([> \t]*\\)\\(?:[-*+]\\|[0-9]+[.)]\\)\\(?:[ \t]+\\[[ xX]\\]\\)?[ \t]*$"))
+    (replace-match "\\1" t nil)
+    (delete-horizontal-space))
+   ((not (markdown-ts--list-item-at-point))
+    (markdown-ts-newline))
+   ((save-excursion (beginning-of-line) (looking-at-p "[> \t]*$"))
+    (markdown-ts-newline))
+   (t
+    (let ((task (save-excursion
+                  (beginning-of-line)
+                  (looking-at-p "[> \t]*\\(?:[-*+]\\|[0-9]+[.)]\\)[ \t]+\\[[ xX]\\]"))))
+      (markdown-ts-insert-list-item)
+      (when (and task (not (looking-at-p "[ \t]*\\[[ xX]\\]")))
+        (insert "[ ] "))))))
+
 (message "ars-markdown loaded")
 (provide 'ars-markdown)
