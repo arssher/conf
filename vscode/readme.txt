@@ -89,11 +89,12 @@ So a setting changed in Cursor's UI stays machine-local, and one changed to a
 managed key is put back by the next apply. To change one for good, change it in
 the shared settings, which changes vscode's too.
 
-Extensions are Cursor's alone: .chezmoidata/cursor.toml lists them, and
-.chezmoiscripts/run_onchange_after_70-cursor-extensions.sh installs the ones
-missing whenever the list changes. It only adds. vscode keeps getting its
-extensions from Settings Sync, below. The list's header says what to prefer
-and why; the script's, how it installs when the CLI cannot do it by id.
+Installing extensions is Cursor's alone: .chezmoidata/cursor.toml lists them,
+and .chezmoiscripts/run_onchange_after_70-cursor-extensions.sh installs the
+ones missing whenever the list changes. It only adds. vscode's come from
+Settings Sync instead, below, and its own .chezmoidata/vscode.toml is a record
+that nothing applies. The list's header says what to prefer and why; the
+script's, how it installs when the CLI cannot do it by id.
 
 
 Settings Sync stays ON, with Settings and Keyboard Shortcuts taken out of it.
@@ -102,8 +103,11 @@ Those two files are chezmoi's now: sync writes keybindings.json and
 settings.json and so does chezmoi, and with both on each file is whichever
 wrote last. settingsSync.keybindingsPerPlatform (default true) keeps the
 platforms' keybindings apart but does not stop sync owning the file. The rest
--- extensions above all, and snippets, tasks, ui state, profiles, prompts --
-has no home here and keeps travelling by sync.
+-- snippets, tasks, ui state, profiles, prompts -- has no home here and keeps
+travelling by sync. Extensions do have one now: .chezmoidata/vscode.toml lists
+them, as a record and a way to seed a machine that has none. Sync is still
+what keeps the machines in step; nothing applies that file, unlike Cursor's
+above.
 
 What sync covers is per machine and the dotfiles cannot carry it: it is
 machine state in globalStorage, not a settings.json key, and there is no

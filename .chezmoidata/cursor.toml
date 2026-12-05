@@ -11,8 +11,10 @@
 # install from a downloaded .vsix, and that way a pack's members are skipped and
 # a dependency is looked for in the default gallery.
 #
-# Cursor only for now. vscode gets its extensions from Settings Sync, which
-# vscode/readme.txt says stays on for exactly that.
+# Acted on, unlike vscode's list. vscode's extensions arrive by Settings Sync,
+# which vscode/readme.txt says it stays on for exactly that, and
+# .chezmoidata/vscode.toml only records them -- nothing applies it. Cursor is
+# outside that sync, so here the list is what puts them on the machine.
 
 [cursor]
 extensions = [
