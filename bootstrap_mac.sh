@@ -276,6 +276,13 @@ fi
 #     defaults write "$d" TrackpadThreeFingerVertSwipeGesture -int 0
 # done
 
+# Full screen hides the menu bar, so a reader or a video gets the whole screen.
+# The same switch as System Settings -> Control Center -> Menu Bar ->
+# Automatically hide and show the menu bar -> In Full Screen Only. Global
+# rather than per app, and read when an app launches: writing it leaves the
+# apps already running on the old behaviour until they are restarted.
+defaults write NSGlobalDomain AppleMenuBarVisibleInFullscreen -bool false
+
 # Night Shift, by hand: System Settings -> Displays -> Night Shift, Schedule:
 # Sunset to Sunrise (needs Location Services). Nothing scriptable holds it --
 # no defaults key, no command; the only way in is a private framework, too much
