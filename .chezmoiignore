@@ -8,7 +8,7 @@
 # vscode notes. Only notes are left in vscode/ -- the keybindings and settings
 # are applied per platform now, see the two blocks at the bottom of this file.
 #
-# "CLAUDE.md" here is the one at the root, these notes about the source dir.
+# "AGENTS.md" here is the one at the root, these notes about the source dir.
 # The pattern is anchored: unlike gitignore, a bare name matches only the top
 # level, so private_dot_claude/CLAUDE.md.tmpl -- the user-level instructions,
 # which do belong in $HOME -- stays managed. Verify with `chezmoi managed`
@@ -17,9 +17,12 @@
 # CLAUDE.local.md beside it is per-machine instructions for this source dir,
 # kept out of git by the machine's own .git/info/exclude. Applied, it would
 # land in ~/CLAUDE.local.md, where Claude Code would load it into every
-# session under $HOME.
+# session under $HOME. Keep that name -- AGENTS.local.md is read by nobody --
+# and know the cost: Claude Code reads AGENTS.md only where no CLAUDE.md or
+# CLAUDE.local.md sits in the directory or above, so creating one here
+# silently stops the root notes loading. Checked on 2.1.337, by sentinel.
 readme.txt
-CLAUDE.md
+AGENTS.md
 CLAUDE.local.md
 bootstrap.sh
 bootstrap_mac.sh
