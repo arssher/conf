@@ -10,9 +10,9 @@
 #
 # "CLAUDE.md" here is the one at the root, these notes about the source dir.
 # The pattern is anchored: unlike gitignore, a bare name matches only the top
-# level, so private_dot_claude/CLAUDE.md -- the user-level instructions, which
-# do belong in $HOME -- stays managed. Verify with `chezmoi managed` after
-# touching this.
+# level, so private_dot_claude/CLAUDE.md.tmpl -- the user-level instructions,
+# which do belong in $HOME -- stays managed. Verify with `chezmoi managed`
+# after touching this.
 #
 # CLAUDE.local.md beside it is per-machine instructions for this source dir,
 # kept out of git by the machine's own .git/info/exclude. Applied, it would
@@ -79,7 +79,8 @@ vscode
 #
 # Two links to the one stash file. Codex wants its own because it reads only
 # ~/.codex/AGENTS.md and expands no @include of any kind, so the notes have to
-# sit where that file can point at them; private_dot_codex/AGENTS.md does.
+# sit where that file can point at them; the guidance rendered into it, shared
+# with Claude's, names both paths.
 .claude/rules/about-me.md
 .codex/about-me.md
 

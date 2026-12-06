@@ -262,6 +262,14 @@ Claude Code settings:
     chezmoi apply ~/.claude/settings.json
 
 
+Agent instructions, one file for both:
+
+  ~/.claude/CLAUDE.md and ~/.codex/AGENTS.md are the same text, rendered from
+  .chezmoitemplates/agent-guidance.md by a one-line template at each target.
+  Edit the shared file; `chezmoi re-add` works on neither path. Its header says
+  why one file rather than the two copies that came before.
+
+
 Claude Code and the macOS system proxy:
 
   Claude Code reads HTTP_PROXY and HTTPS_PROXY but not the macOS system proxy.
