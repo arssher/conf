@@ -2,14 +2,10 @@
 
 ## Editing files
 
-Prefer `apply_patch` for changing files, rather than `sed`, `python` heredocs
-or other in-shell rewriting. Edits then arrive as reviewable diffs instead of
-opaque shell commands.
-
-The shell remains the right tool for the work it is actually better at: reading
-and searching (`cat`, `grep`, `rg`), mechanical changes across many files,
-`git`, and verification -- running the tests, parsers and checks that confirm
-an edit did what it claimed.
+Change files whichever way is more efficient: `apply_patch`, whose edits
+arrive as reviewable diffs, or a script in the shell where that is simpler --
+mechanical changes, or edits `apply_patch` expresses awkwardly. The shell also
+remains the tool for reading and searching, `git`, and verification.
 
 ## Web pages
 
