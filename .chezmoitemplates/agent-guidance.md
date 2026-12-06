@@ -41,10 +41,3 @@ The personal half of this is `about-me.md` beside this file:
 Codex. Treat it as part of these instructions, and read it at the start of a
 session unless it is already in context -- Claude Code loads what is in
 `rules/` by itself, nothing loads Codex's. Absent is fine.
-
-## This file
-
-One file, read by both: Claude Code as `~/.claude/CLAUDE.md`, Codex as
-`~/.codex/AGENTS.md`. Both are applied from the dotfiles repo, rendered from
-`.chezmoitemplates/agent-guidance.md` -- so a change reaches both, and there is
-no twin to keep in step.
