@@ -669,6 +669,13 @@ brew install ocrmypdf tesseract-lang unpaper qpdf poppler pdfgrep
 # older macOS, which is why a tired mac does not simply fail to install it.
 brew install --cask calibre
 
+# Readest reads; calibre keeps and converts. It can browse a calibre library
+# over OPDS, which calibre's content server speaks.
+#
+# Declares auto_updates, unlike calibre above: it updates itself and brew will
+# not upgrade it.
+brew install --cask readest
+
 # Python modules for the calibre library scripts in
 # ~/Dropbox/configs/calibre/library-cleanup: lxml, pikepdf, reportlab and
 # Pillow. Brew has no formulae for the first three, and brew's python refuses
