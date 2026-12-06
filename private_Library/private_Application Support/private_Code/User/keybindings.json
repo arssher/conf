@@ -116,6 +116,10 @@
         "command": "workbench.action.toggleSidebarVisibility"
     },
     {
+        "key": "ctrl+shift+'",
+        "command": "workbench.action.toggleAuxiliaryBar"
+    },
+    {
         "key": "alt+a",
         "command": "workbench.action.focusActiveEditorGroup"
     },
