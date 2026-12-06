@@ -267,7 +267,9 @@ Agent instructions, one file for both:
   ~/.claude/CLAUDE.md and ~/.codex/AGENTS.md are the same text, rendered from
   .chezmoitemplates/agent-guidance.md by a one-line template at each target.
   Edit the shared file; `chezmoi re-add` works on neither path. Its header says
-  why one file rather than the two copies that came before.
+  why one file rather than the two copies that came before. A machine's own
+  additions go in ~/.config/agent-guidance.local.md, appended to both when
+  present; after changing it, `chezmoi apply ~/.claude/CLAUDE.md ~/.codex/AGENTS.md`.
 
 
 Claude Code and the macOS system proxy:

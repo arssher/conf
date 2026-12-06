@@ -17,6 +17,10 @@
 
     .chezmoitemplates is chezmoi's shared-template directory: never applied
     anywhere itself, so it needs no .chezmoiignore line.
+
+    A machine adds instructions of its own in
+    ~/.config/agent-guidance.local.md, appended to both targets when present;
+    after changing it, apply both. Without it, the output is unchanged.
 */ -}}
 # Working with me
 
@@ -41,3 +45,8 @@ The personal half of this is `about-me.md` beside this file:
 Codex. Treat it as part of these instructions, and read it at the start of a
 session unless it is already in context -- Claude Code loads what is in
 `rules/` by itself, nothing loads Codex's. Absent is fine.
+{{- $local := joinPath (env "HOME") ".config/agent-guidance.local.md" }}
+{{- if stat $local }}
+
+{{ include $local | trim }}
+{{- end }}
