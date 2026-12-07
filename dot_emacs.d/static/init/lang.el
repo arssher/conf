@@ -216,7 +216,25 @@
   (when (fboundp 'markdown-table-wrap-pretty-mode)
     (setq markdown-table-wrap-pretty-default-on-major-modes
           '(markdown-ts-view-mode))
-    (add-hook 'markdown-ts-view-mode-hook #'ars-markdown-ts-wrap-tables))
+    (add-hook 'markdown-ts-view-mode-hook #'ars-markdown-ts-wrap-tables)
+    ;; Code in a wrapped table looks like code in the text around it. The
+    ;; package's own face is plain fixed-pitch, the same font as the text
+    ;; since ars-apply-default-font, so on its own it showed no difference;
+    ;; markdown-ts's adds the colour, see below. After load, since the face
+    ;; only exists once the package does.
+    (with-eval-after-load 'markdown-table-wrap-pretty
+      (set-face-attribute 'markdown-table-wrap-pretty-code-face nil
+                          :inherit 'markdown-ts-code-span)))
+  ;; Inline code in the lavender blue Claude Code gives it in Ghostty, taken
+  ;; off a screenshot, rather than the theme's constant colour; a darker blue
+  ;; of the same hue on a light background, where that one would not read. An
+  ;; override spec, not set-face-attribute: Emacs reapplies it on every theme
+  ;; change, choosing by the new background, and on top of the face's own
+  ;; spec, so its fixed-pitch inheritance stays.
+  (with-eval-after-load 'markdown-ts-mode
+    (face-spec-set 'markdown-ts-code-span
+                   '((((background dark)) :foreground "#b4baf5")
+                     (t :foreground "#3d4bc4"))))
   ;; Both hooks on purpose, see the function.
   (dolist (hook '(markdown-ts-mode-hook markdown-ts-view-mode-hook))
     (add-hook hook #'ars-markdown-ts-setup-imenu)))
