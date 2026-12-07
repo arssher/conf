@@ -103,11 +103,18 @@ every new graphical frame complain.
 without one -- even for fonts that are installed -- so this cannot simply be
 checked once at startup: a daemon has no display until a client frame turns
 up.  Hence the `after-make-frame-functions' hook in visual.el, and the FRAME
-argument here."
+argument here.
+
+`fixed-pitch' gets the same family.  Its stock \"Monospace\" is Menlo on
+macOS, wider than Ubuntu Mono, so code in markdown -- spans, blocks, tables
+-- came out wider than the text around it, and the borders of a wrapped
+table drifted on every line with a code span."
   (when (and (display-graphic-p frame)
 	     (find-font (font-spec :name ars-default-font) frame))
     ;; t for the frames yet to be made, FRAME for the one in hand
     (set-face-attribute 'default t :font ars-default-font)
-    (set-face-attribute 'default frame :font ars-default-font)))
+    (set-face-attribute 'default frame :font ars-default-font)
+    (set-face-attribute 'fixed-pitch t :family ars-default-font)
+    (set-face-attribute 'fixed-pitch frame :family ars-default-font)))
 
 (provide 'ars-visual)
