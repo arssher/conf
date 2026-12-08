@@ -250,11 +250,17 @@ Claude Code settings:
   re-add` does not work on this file. To change a managed key for good, change
   it in claude.toml; to start managing one Claude Code wrote, add it there.
 
-  claude.toml has two tables. settings are enforced on every apply.
+  claude.toml has three tables. settings are enforced on every apply.
+  ensure entries are appended to lists that others add to as well, such as
+  hooks.SessionStart, unless an equal entry is already there.
   defaults are set only while the live file lacks the key, for settings that
   something else may own on a given machine -- the statusline, which another
   tool may install there, wrapped by a plugin that repoints statusLine.command
   at its own script on every prompt.
+
+  A machine can add entries of its own to such lists in
+  ~/.claude/settings.local-ensure.json, which the merge reads if it exists;
+  the template's header has the format. After changing it, apply as below.
 
   As with Codex, a file whose managed keys already match is left byte for
   byte unchanged; fixing a drifted one rewrites it with sorted keys.
@@ -298,6 +304,10 @@ Content kept outside this repo:
     ~/.config/karabiner/karabiner.local.json
                                        merged into karabiner.json, see the
                                        karabiner notes above
+    ~/.claude/settings.local-ensure.json
+                                       ensure entries for settings.json, as
+                                       in claude.toml, see the Claude Code
+                                       settings notes above
   An installer that appends to .zshrc -- a completion line, say -- belongs in
   ~/.zshrc.local instead: move the line there, then apply.
 

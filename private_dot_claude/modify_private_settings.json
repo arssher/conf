@@ -26,7 +26,18 @@
        A missing or empty file -- a fresh machine -- starts from an empty
        dict, since fromJson rejects empty input where fromToml would not.
        The private_ is for the mode: Claude Code keeps the file at 0600, and
-       without it the pinned umask would make it 0644. */ -}}
+       without it the pinned umask would make it 0644.
+
+       A machine can ensure entries of its own, without this repo knowing
+       what, in ~/.claude/settings.local-ensure.json: JSON in the ensure
+       table's shape, section, then key, then the list of entries --
+       {"permissions": {"allow": ["Bash(make:*)"]}}, say.  They go in after
+       the repo's, the same way.  Without the file nothing changes; a
+       malformed one -- not JSON, empty, a list where an object belongs --
+       stops the apply with the template's error.  The name keeps clear of
+       settings.local.json, which Claude Code reads itself.  The file
+       belongs to whatever puts it there, and this re-renders only on apply:
+       after changing it, run chezmoi apply ~/.claude/settings.json. */ -}}
 {{- $config := dict -}}
 {{- $live := dict -}}
 {{- if trim .chezmoi.stdin -}}
@@ -38,19 +49,26 @@
 {{-     $config = set $config $key $value -}}
 {{-   end -}}
 {{- end -}}
-{{- range $section, $lists := .claude.ensure -}}
-{{-   range $key, $entries := $lists -}}
-{{-     $current := dig $section $key (list) $config -}}
-{{-     $seen := list -}}
-{{-     range $entry := $current -}}
-{{-       $seen = append $seen (toJson $entry) -}}
-{{-     end -}}
-{{-     range $entry := $entries -}}
-{{-       if not (has (toJson $entry) $seen) -}}
-{{-         $current = append $current $entry -}}
+{{- $ensure := list .claude.ensure -}}
+{{- $local := joinPath .chezmoi.homeDir ".claude/settings.local-ensure.json" -}}
+{{- if stat $local -}}
+{{-   $ensure = append $ensure (include $local | fromJson) -}}
+{{- end -}}
+{{- range $table := $ensure -}}
+{{-   range $section, $lists := $table -}}
+{{-     range $key, $entries := $lists -}}
+{{-       $current := dig $section $key (list) $config -}}
+{{-       $seen := list -}}
+{{-       range $entry := $current -}}
+{{-         $seen = append $seen (toJson $entry) -}}
 {{-       end -}}
+{{-       range $entry := $entries -}}
+{{-         if not (has (toJson $entry) $seen) -}}
+{{-           $current = append $current $entry -}}
+{{-         end -}}
+{{-       end -}}
+{{-       $config = setValueAtPath (printf "%s.%s" $section $key) $current $config -}}
 {{-     end -}}
-{{-     $config = setValueAtPath (printf "%s.%s" $section $key) $current $config -}}
 {{-   end -}}
 {{- end -}}
 {{- range $path, $value := .claude.settings -}}
