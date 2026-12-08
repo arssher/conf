@@ -7,6 +7,13 @@
 ;; CUA things
 (cua-mode t) ; It will make usual C-c C-v copypasting work.
 (setq cua-keep-region-after-copy t) ; well, keep region after copy
+;; No highlight on text typed or pasted over a selection. cua has
+;; delete-selection save the replaced text to register 0, and since emacs 31
+;; that also marks what replaced it, in delete-selection-replacement, until
+;; point leaves it: the text M-v would insert again elsewhere, with
+;; delete-selection-repeat-replace-region. Here M-v is cua-paste (init.el), so
+;; the mark is noise. Register 0 still gets the replaced text.
+(set-face-attribute 'delete-selection-replacement nil :inherit 'unspecified)
 
 ;; (setq drag-stuff-modifier '(meta shift))
 (drag-stuff-mode t) ; move lines and regions
