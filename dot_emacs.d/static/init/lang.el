@@ -189,9 +189,11 @@
 ;; which is the old behaviour, and M-x markdown-mode stays reachable either
 ;; way if the new mode misbehaves on some file.
 ;;
-;; The regexp is markdown-mode's own list of extensions. add-to-list pushes to
-;; the front, and packages.el has already run package-initialize by now, so
-;; this entry is found first.
+;; The regexp is markdown-mode's own list of extensions, each optionally
+;; followed by .tmpl: chezmoi templates of markdown files, such as this repo's
+;; CLAUDE.md.tmpl, are markdown with a few {{ }} directives, and no mode claims
+;; the suffix otherwise. add-to-list pushes to the front, and packages.el has
+;; already run package-initialize by now, so this entry is found first.
 (when (and (fboundp 'treesit-available-p)
            (treesit-available-p)
            (require 'treesit nil t)
@@ -201,7 +203,7 @@
   (autoload 'markdown-ts-mode "markdown-ts-mode"
     "Major mode for Markdown, tree-sitter based." t)
   (add-to-list 'auto-mode-alist
-               '("\\.\\(?:md\\|markdown\\|mkd\\|mdown\\|mkdn\\|mdwn\\)\\'"
+               '("\\.\\(?:md\\|markdown\\|mkd\\|mdown\\|mkdn\\|mdwn\\)\\(?:\\.tmpl\\)?\\'"
                  . markdown-ts-mode))
   (require 'ars-markdown)
   ;; The view mode (f7) is for reading, so draw the tables wrapped to the
