@@ -1,6 +1,7 @@
 {{/*
-    The user-level agent instructions, one source for both agents. Rendered
-    into two targets by one-line templates that includeTemplate this file:
+    Duet: how an agent pairs with me or stands in for me -- the user-level
+    agent instructions, one source for both agents. Rendered into two
+    targets by one-line templates that includeTemplate this file:
 
       ~/.claude/CLAUDE.md   private_dot_claude/CLAUDE.md.tmpl
       ~/.codex/AGENTS.md    private_dot_codex/AGENTS.md.tmpl
@@ -18,11 +19,11 @@
     .chezmoitemplates is chezmoi's shared-template directory: never applied
     anywhere itself, so it needs no .chezmoiignore line.
 
-    A machine adds instructions of its own in
-    ~/.config/agent-guidance.local.md, appended to both targets when present;
-    after changing it, apply both. Without it, the output is unchanged.
+    A machine adds a Duet of its own in ~/.config/duet.local.md, appended
+    to both targets when present; after changing it, apply both. Without
+    it, the output is unchanged.
 */ -}}
-# Working with me
+# Duet
 
 ## Editing files
 
@@ -45,7 +46,7 @@ The personal half of this is `about-me.md` beside this file:
 Codex. Treat it as part of these instructions, and read it at the start of a
 session unless it is already in context -- Claude Code loads what is in
 `rules/` by itself, nothing loads Codex's. Absent is fine.
-{{- $local := joinPath (env "HOME") ".config/agent-guidance.local.md" }}
+{{- $local := joinPath (env "HOME") ".config/duet.local.md" }}
 {{- if stat $local }}
 
 {{ include $local | trim }}
