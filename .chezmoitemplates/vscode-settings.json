@@ -60,6 +60,8 @@
     "redhat.telemetry.enabled": true,
     "git.openRepositoryInParentFolders": "never",
     "editor.minimap.enabled": false,
+    // New windows open maximized rather than at vscode's default size.
+    "window.newWindowDimensions": "maximized",
 {{- if eq .chezmoi.os "linux" }}
     // vscode's own key is platform-suffixed, so this one is inert on macOS
     // anyway. Gated regardless, so the applied file on each machine holds only
