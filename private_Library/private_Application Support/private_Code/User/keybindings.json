@@ -421,5 +421,13 @@
         "key": "ctrl+g",
         "command": "hideCodeActionWidget",
         "when": "codeActionMenuVisible"
+    },
+    // fn+ctrl+F is macOS's Window > Fill, the nearest thing to maximize. vscode
+    // sees it as plain ctrl+f, whose default here is cursorRight, the emacs
+    // forward-char, so the editor took the key and the window never filled.
+    // Motion is karabiner's cmd+l anyway (see the top), so ctrl+f goes.
+    {
+        "key": "ctrl+f",
+        "command": "-cursorRight"
     }
 ]
