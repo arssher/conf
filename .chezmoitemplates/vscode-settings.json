@@ -74,6 +74,8 @@
         ]
     },
     "github.copilot.selectedCompletionModel": "",
+    // vscode's default is 12 on macOS and 14 on linux; 14 on both.
+    "editor.fontSize": 14,
 {{- if eq .chezmoi.os "darwin" }}
     // macOS has no /bin/python3 at all -- Apple's is /usr/bin/python3 -- and
     // .sh_env puts homebrew ahead of it, so this follows the python3 that a
