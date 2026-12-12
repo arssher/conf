@@ -126,5 +126,33 @@ Outside a list, and on a blank line inside one, do what
       (when (and task (not (looking-at-p "[ \t]*\\[[ xX]\\]")))
         (insert "[ ] "))))))
 
+;; An edit can change what the lines above it are, and Emacs recolours only
+;; the edited lines. The case that shows: a line of just "-" under a paragraph
+;; makes that paragraph a heading (a setext h2), drawn bold; once the "-" grows
+;; into "- item" the paragraph is a paragraph again, but nobody recoloured it,
+;; so the heading face stayed until C-x x f. jit-lock asks the functions on
+;; jit-lock-after-change-extend-region-functions how far back to recolour after
+;; a change; this one says: to the start of the paragraph, the blank line
+;; before it. Paragraphs are short, so the extra work is nothing.
+(defvar jit-lock-start)
+(defvar jit-lock-end)
+
+(defun ars-markdown-ts-extend-to-paragraph (beg _end _old-len)
+  "Extend jit-lock's after-change region back to the paragraph's start.
+For `jit-lock-after-change-extend-region-functions'."
+  (save-excursion
+    (goto-char beg)
+    (forward-line 0)
+    (let ((start (if (re-search-backward "^[ \t]*$" nil t)
+                     (point)
+                   (point-min))))
+      (when (< start jit-lock-start)
+        (setq jit-lock-start start)))))
+
+(defun ars-markdown-ts-setup-refontify ()
+  "Recolour the whole paragraph around each edit.  For `markdown-ts-mode-hook'."
+  (add-hook 'jit-lock-after-change-extend-region-functions
+            #'ars-markdown-ts-extend-to-paragraph nil t))
+
 (message "ars-markdown loaded")
 (provide 'ars-markdown)

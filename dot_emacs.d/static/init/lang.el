@@ -239,7 +239,11 @@
                      (t :foreground "#3d4bc4"))))
   ;; Both hooks on purpose, see the function.
   (dolist (hook '(markdown-ts-mode-hook markdown-ts-view-mode-hook))
-    (add-hook hook #'ars-markdown-ts-setup-imenu)))
+    (add-hook hook #'ars-markdown-ts-setup-imenu))
+  ;; Edits recolour their whole paragraph, so a heading the edit undid does
+  ;; not stay bold; ars-markdown.el has the case. The editing mode only: the
+  ;; view is read-only.
+  (add-hook 'markdown-ts-mode-hook #'ars-markdown-ts-setup-refontify))
 
 ;; Markdown 1pt smaller than everything else, in all three of its modes: the
 ;; two ts ones above and markdown-mode, which a machine without the grammars
