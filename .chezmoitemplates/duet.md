@@ -39,6 +39,11 @@ or 429, a bot check, a page that only renders with JavaScript), open it in my
 Chrome with the browser tools, if available. Giving up or settling for search
 snippets is the wrong answer.
 
+## Links into code
+
+When exploring a codebase with me, link each important place to its lines on
+GitHub, pinned to a commit; code that is only local stays a plain `path:line`.
+
 ## About me
 
 The personal half of this is `about-me.md` beside this file:
