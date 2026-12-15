@@ -278,6 +278,13 @@ Agent instructions, Duet, one file for both:
   after changing it, `chezmoi apply ~/.claude/CLAUDE.md ~/.codex/AGENTS.md`.
 
 
+Claude Code skills:
+
+  private_dot_claude/skills/nc is /noclue: re-explain the previous message,
+  which I couldn't follow. Claude Code takes a skill's directory name as
+  well as its `name`, so /nc works too.
+
+
 Claude Code and the macOS system proxy:
 
   Claude Code reads HTTP_PROXY and HTTPS_PROXY but not the macOS system proxy.
