@@ -285,8 +285,9 @@ Claude Code and the macOS system proxy:
   .zshrc routes interactive invocations through it. Both files carry the
   reasoning, the limits, and why the script is not named claude.
 
-  It is the only thing under ~/.local/bin managed here. The rest of that
-  directory is installed software, which chezmoi leaves alone.
+  It and less-color, less's syntax colouring by bat (.sh_env's LESSOPEN), are
+  the only things under ~/.local/bin managed here. The rest of that directory
+  is installed software, which chezmoi leaves alone.
 
 
 Content kept outside this repo:

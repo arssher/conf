@@ -431,6 +431,10 @@ brew install zsh-autosuggestions zsh-syntax-highlighting
 # to source by hand and nothing to keep in step with the version.
 brew install fzf
 
+# bat, a cat with syntax colouring, which less's input preprocessor
+# .local/bin/less-color runs on the files less opens.
+brew install bat
+
 brew install tmux
 
 # various desktop stuff

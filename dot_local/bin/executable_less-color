@@ -1,0 +1,24 @@
+#!/bin/sh
+#
+# less's input preprocessor, named by LESSOPEN in .sh_env: a file opened in
+# less comes out syntax-coloured by bat, which picks the language from the
+# name and the first line. less shows the colours by its --RAW-CONTROL-CHARS.
+#
+# Printing nothing makes less open the file as it is, and so does any failure
+# here. Only a regular file of at most 1 MB is coloured: less reads a
+# preprocessor's output as a pipe, all of it into memory, and has to read it
+# all to show the end, whereas it seeks in a plain file -- so a big log stays
+# instant. Nor a binary file, which grep -I takes for matching nothing: bat
+# would print a warning in its place.
+#
+# bat is batcat on Debian and Ubuntu. Its default theme is for a dark
+# background; BAT_THEME picks another. Only files given by name go through
+# this: less reads a pipe, as from git or man, untouched.
+
+f=$1
+[ -f "$f" ] || exit 0
+size=$(wc -c < "$f" | tr -d ' ')
+[ "$size" -le 1048576 ] || exit 0
+grep -qI . "$f" || exit 0
+bat=$(command -v bat || command -v batcat) || exit 0
+exec "$bat" --color=always --style=plain --paging=never -- "$f" 2>/dev/null

@@ -320,6 +320,13 @@ ulimit -c unlimited
 # does not hold in practice.
 export LESS='--quit-if-one-screen --ignore-case --LONG-PROMPT --RAW-CONTROL-CHARS --HILITE-UNREAD --tabs=4 --window=-4 --mouse --wheel-lines=3 --LINE-NUMBERS'
 
+# Syntax colouring for the files less opens, by bat, through the preprocessor
+# .local/bin/less-color, which says what it leaves alone. Only where bat is,
+# batcat on Debian.
+if command -v bat >/dev/null 2>&1 || command -v batcat >/dev/null 2>&1; then
+    export LESSOPEN="| $HOME/.local/bin/less-color %s"
+fi
+
 # Colours for gcc's warnings and errors. Inert on macOS: cc and even
 # /usr/bin/gcc there are clang, which has no GCC_COLORS equivalent -- it takes
 # -fcolor-diagnostics and colours to a tty by default. Checked: the string does
