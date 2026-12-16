@@ -286,6 +286,9 @@ Claude Code skills:
   private_dot_claude/skills/nc is /noclue: re-explain the previous message,
   which I couldn't follow.
 
+  private_dot_claude/skills/xp is /explain: explain something I ask about,
+  new to me or a side topic, not necessarily from the conversation.
+
   private_dot_claude/skills/rr is /reread: re-read the instruction files
   and invoked skills the session loaded, after they may have changed. Not
   /rc, which is the built-in alias of /remote-control and would win.

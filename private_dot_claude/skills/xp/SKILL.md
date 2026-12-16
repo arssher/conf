@@ -1,0 +1,17 @@
+---
+# The directory, xp, is the short name and `name` the long one: Claude Code
+# takes both, /xp and /explain.
+name: explain
+description: Explain something to me -- new to me, or a side topic that caught my interest, not necessarily about the last message. Started by hand, /explain or /xp, followed by what to explain.
+argument-hint: "<what to explain>"
+disable-model-invocation: true
+---
+
+# Explain
+
+Explain to me what the arguments name. It may be new to me, or a side
+thing that caught my interest; it needn't relate to your last message, or
+to this conversation at all. Start from what I likely know, open with the
+gist, then go as deep as the subject deserves: what it is, how it works,
+why it is so, and how it connects to what we are doing, if it does. Add
+examples where they help. Check facts you aren't sure of, and give sources.
