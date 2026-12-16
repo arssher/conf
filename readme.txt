@@ -278,7 +278,7 @@ Agent instructions, Duet, one file for both:
   after changing it, `chezmoi apply ~/.claude/CLAUDE.md ~/.codex/AGENTS.md`.
 
 
-Claude Code skills:
+Claude Code and Codex skills:
 
   Claude Code takes a skill's directory name as well as its `name`, so each
   has a short name to type and a long one shown in the menu:
@@ -292,6 +292,11 @@ Claude Code skills:
   private_dot_claude/skills/rr is /reread: re-read the instruction files
   and invoked skills the session loaded, after they may have changed. Not
   /rc, which is the built-in alias of /remote-control and would win.
+
+  Codex gets the same files through symlinks in private_dot_codex/skills.
+  It goes by `name` alone, mentioned with a dollar: $noclue, $explain,
+  $reread. Each skill's agents/openai.yaml is Codex's twin of
+  disable-model-invocation, and Claude Code ignores it.
 
 
 Claude Code and the macOS system proxy:

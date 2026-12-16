@@ -1,8 +1,9 @@
 ---
 # The directory, xp, is the short name and `name` the long one: Claude Code
-# takes both, /xp and /explain.
+# takes both, /xp and /explain. Codex goes by `name` alone, $explain, and
+# reads agents/openai.yaml beside this file.
 name: explain
-description: Explain something to me -- new to me, or a side topic that caught my interest, not necessarily about the last message. Started by hand, /explain or /xp, followed by what to explain.
+description: Explain something to me -- new to me, or a side topic that caught my interest, not necessarily about the last message. Started by hand -- /explain or /xp in Claude Code, $explain in Codex -- followed by what to explain.
 argument-hint: "<what to explain>"
 disable-model-invocation: true
 ---

@@ -1,0 +1,5 @@
+# Codex's settings for this skill. It runs only when asked for, $noclue,
+# never by Codex's own choice, as disable-model-invocation in SKILL.md
+# makes it for Claude Code, which ignores this file.
+policy:
+  allow_implicit_invocation: false

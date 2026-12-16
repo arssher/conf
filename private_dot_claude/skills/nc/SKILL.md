@@ -1,8 +1,9 @@
 ---
 # The directory, nc, is the short name and `name` the long one: Claude Code
-# takes both, /nc and /noclue.
+# takes both, /nc and /noclue. Codex goes by `name` alone, $noclue, and
+# reads agents/openai.yaml beside this file.
 name: noclue
-description: Re-explain your previous message, which I couldn't follow -- it assumed context I lack, or it is just unclear. Started by hand, /noclue or /nc, followed by the concepts or phrases that lost me, if any.
+description: Re-explain your previous message, which I couldn't follow -- it assumed context I lack, or it is just unclear. Started by hand -- /noclue or /nc in Claude Code, $noclue in Codex -- followed by the concepts or phrases that lost me, if any.
 argument-hint: "[unclear concepts or phrases]"
 disable-model-invocation: true
 ---
