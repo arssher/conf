@@ -45,7 +45,9 @@ while :; do
     d=${d%/*}
     [ -n "$d" ] || d=/
 done
-changed=$(find "$@" -name '*.md' -newer "$stamp" 2>/dev/null)
+# sort -u: walking up from a project under $HOME names $HOME/.claude/CLAUDE.md
+# again, as the project's .claude/CLAUDE.md there.
+changed=$(find "$@" -name '*.md' -newer "$stamp" 2>/dev/null | sort -u)
 [ -n "$changed" ] || exit 0
 touch "$stamp"
 printf '%s\n%s\n%s\n' \
