@@ -50,8 +50,16 @@
 # ~/.sh_env cannot do alone; the script says why.  Ensured rather than set:
 # other programs install their own SessionStart hooks in the same list, and
 # setting the list would drop theirs on every apply.
+#
+# instructions-changed.sh tells a running session, at the next prompt, that
+# its instruction files changed since it loaded them; SessionStart stamps the
+# time they were loaded. The script says why on prompts only.
 SessionStart = [
   { hooks = [ { type = "command", command = "sh ~/.claude/hooks/session-env.sh" } ] },
+  { hooks = [ { type = "command", command = "sh ~/.claude/hooks/instructions-changed.sh start" } ] },
+]
+UserPromptSubmit = [
+  { hooks = [ { type = "command", command = "sh ~/.claude/hooks/instructions-changed.sh prompt" } ] },
 ]
 
 [claude.defaults]

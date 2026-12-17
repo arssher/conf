@@ -291,7 +291,9 @@ Claude Code and Codex skills:
 
   private_dot_claude/skills/rr is /reread: re-read the instruction files
   and invoked skills the session loaded, after they may have changed. Not
-  /rc, which is the built-in alias of /remote-control and would win.
+  /rc, which is the built-in alias of /remote-control and would win. A
+  session also hears of a changed instruction file at its next prompt, from
+  private_dot_claude/hooks/instructions-changed.sh.
 
   Codex gets the same files through symlinks in private_dot_codex/skills.
   It goes by `name` alone, mentioned with a dollar: $noclue, $explain,
