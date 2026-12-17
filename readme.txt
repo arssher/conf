@@ -295,10 +295,15 @@ Claude Code and Codex skills:
   session also hears of a changed instruction file at its next prompt, from
   private_dot_claude/hooks/instructions-changed.sh.
 
+  private_dot_claude/skills/safe-rename is the one the model picks up by
+  itself: edit a file other sessions may edit at the same moment through a
+  temporary file and an atomic rename, checked before and after.
+
   Codex gets the same files through symlinks in private_dot_codex/skills.
   It goes by `name` alone, mentioned with a dollar: $noclue, $explain,
-  $reread. Each skill's agents/openai.yaml is Codex's twin of
-  disable-model-invocation, and Claude Code ignores it.
+  $reread, $safe-rename. Each skill's agents/openai.yaml, where there is
+  one, is Codex's twin of disable-model-invocation, and Claude Code ignores
+  it.
 
 
 Claude Code and the macOS system proxy:
