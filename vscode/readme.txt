@@ -79,7 +79,8 @@ the left cmd gestures this file expects reach Cursor too.
 settings.json is merged rather than owned, the way ~/.claude/settings.json is.
 Keys that Cursor, its extensions or anything else on the machine put there
 stay; each top-level key of .chezmoitemplates/vscode-settings.json is set over
-them, all but update.mode, vscode's choice to switch its updater off. A file
+them; update.mode is set apart, vscode's switching its updater off and Cursor's
+silentlyApplyOnQuit, which installs updates without asking. A file
 whose managed keys already match is left byte for byte, comments included; a
 drifted one is rewritten as plain sorted JSON, and its comments are lost. The
 template's header has the rest.

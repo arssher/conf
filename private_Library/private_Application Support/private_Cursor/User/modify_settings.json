@@ -13,8 +13,11 @@
        the live one entirely. A key dropped from the shared file stops being
        managed here and stays in the live file as it was.
 
-       update.mode is left out: it switches off the editor's own updater,
-       which is a choice made for vscode, not one made for Cursor.
+       update.mode is vscode's alone: there it switches the updater off.
+       Cursor's is silentlyApplyOnQuit, the mode of Cursor's own internal
+       builds: an update installs without the restart prompt, at the next
+       quit, or while the screen is locked and nothing would be lost
+       (update.restartWhenIdle, on by default).
 
        Both sides are JSONC, hence fromJsonc. The merge rewrites nothing
        unless a managed key has drifted, so the file keeps Cursor's own layout
@@ -24,7 +27,7 @@
        comparison. A missing or empty file -- before Cursor's first launch --
        starts from an empty dict, since fromJsonc rejects empty input. */ -}}
 {{- $shared := includeTemplate "vscode-settings.json" . | fromJsonc -}}
-{{- $shared = unset $shared "update.mode" -}}
+{{- $shared = set $shared "update.mode" "silentlyApplyOnQuit" -}}
 {{- $config := dict -}}
 {{- $live := dict -}}
 {{- if trim .chezmoi.stdin -}}
