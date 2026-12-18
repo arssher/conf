@@ -62,6 +62,17 @@ UserPromptSubmit = [
   { hooks = [ { type = "command", command = "sh ~/.claude/hooks/instructions-changed.sh prompt" } ] },
 ]
 
+[claude.ensure.permissions]
+
+# Reading the user-wide instructions and skills without a prompt, from any
+# project: the reread skill and instructions-changed.sh send sessions back to
+# them, and they lie outside the session's directory.
+allow = [
+  "Read(~/.claude/CLAUDE.md)",
+  "Read(~/.claude/rules/**)",
+  "Read(~/.claude/skills/**)",
+]
+
 [claude.defaults]
 
 # A default and not a setting, because on some machines the line belongs to
