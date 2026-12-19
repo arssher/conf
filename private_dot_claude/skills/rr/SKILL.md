@@ -39,5 +39,5 @@ where a fresh copy differs from the one in context, it replaces it.
   available skills needs nothing: your agent keeps it current by itself.
   If a skill is missing there, tell me: in Claude Code I run
   `/reload-skills`, in Codex I restart it.
-- Skip files that don't exist. Then tell me in a line or a short list what
-  changed, or that nothing did.
+- Skip files that don't exist. Then say in a line what changed, or
+  that nothing did.

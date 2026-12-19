@@ -25,6 +25,15 @@
 */ -}}
 # Duet
 
+## Anthropos and archos
+
+A session is started either by me, a human, or by another agent, and
+reports to whoever started it. These instructions call me the anthropos
+(which you can also use to avoid ambiguity where needed) and whoever
+started your session -- me, or the agent that spawned you -- your
+archos. "I", "me" and "my" in these instructions always mean the
+anthropos. You report to your archos and ask it what you need.
+
 ## Editing files
 
 Change files whichever way is more efficient: the editing tools, whose edits
