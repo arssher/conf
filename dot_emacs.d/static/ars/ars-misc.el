@@ -43,7 +43,8 @@ user."
   (if (and input-method (symbolp input-method))
       (setq input-method (symbol-name input-method)))
   (let ((current current-input-method)
-        (modifiers '(nil (control) (meta) (control meta))))
+        ;; super is right cmd on macOS, for the stock s-s, s-c, s-v and s-f.
+        (modifiers '(nil (control) (meta) (control meta) (super))))
     (when input-method
       (activate-input-method input-method))
     (when (and current-input-method quail-keyboard-layout)
