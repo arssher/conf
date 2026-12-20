@@ -1,0 +1,689 @@
+'use strict';
+// Review: magit-style code review in vscode and Cursor.
+//
+// review.menu asks what to review, one key per choice, magit's way: the
+// branch since its closest ancestor, the last commit, staged or unstaged
+// changes, or any two revisions. The Review view, in the Source Control
+// sidebar, then lists the commits and the files changed, expanded. A file
+// opens as a two-column diff, and review.nextFile and review.previousFile
+// step through the files from inside the diff. Hunks need nothing of ours:
+// the diff editor's own compareEditor.nextChange and previousChange do them.
+// The keys are in the user's keybindings, not here (vscode/readme.txt).
+//
+// It runs where the repository is -- extensionKind workspace, so on the
+// remote host for a remote window -- and calls git itself; the built-in git
+// extension only lends its git: URIs, the ones Source Control opens diffs
+// with, so a diff of ours is the same as one opened there. Plain JavaScript,
+// no dependencies, so the files themselves are the package.
+
+const vscode = require('vscode');
+const cp = require('child_process');
+const path = require('path');
+
+// git's empty tree: the left side of the first commit.
+const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+
+let gitApi;          // the built-in git extension's API, version 1
+let review;          // what is under review; see makeReview
+const history = [];  // the reviews review.back returns to
+let tree;            // the Review view
+const treeChanged = new vscode.EventEmitter();
+
+function git(root, args) {
+    return new Promise((resolve, reject) => {
+        cp.execFile('git', args, { cwd: root, maxBuffer: 64 * 1024 * 1024 },
+            (err, stdout, stderr) => {
+                if (err) reject(new Error((stderr || err.message).trim()));
+                else resolve(stdout);
+            });
+    });
+}
+
+async function sha(root, rev) {
+    return (await git(root, ['rev-parse', '--verify', '-q', `${rev}^{commit}`])).trim();
+}
+
+async function api() {
+    if (!gitApi) {
+        const ext = vscode.extensions.getExtension('vscode.git');
+        if (!ext) throw new Error('the built-in git extension is missing');
+        gitApi = (ext.isActive ? ext.exports : await ext.activate()).getAPI(1);
+    }
+    return gitApi;
+}
+
+// The repository of the active editor, else the only one open, else asked.
+async function pickRoot() {
+    const a = await api();
+    const uri = vscode.window.activeTextEditor?.document.uri;
+    const repo = (uri && a.getRepository(uri))
+        || (a.repositories.length === 1 ? a.repositories[0] : undefined);
+    if (repo) return repo.rootUri.fsPath;
+    if (!a.repositories.length) throw new Error('no git repository is open');
+    const pick = await vscode.window.showQuickPick(
+        a.repositories.map(r => ({
+            label: path.basename(r.rootUri.fsPath),
+            description: r.rootUri.fsPath,
+        })),
+        { placeHolder: 'Which repository?' });
+    return pick?.description;
+}
+
+// A side of a comparison: a commit, the index or the working tree.
+const commit = ref => ({ type: 'commit', ref });
+const INDEX = { type: 'index' };
+const WORKTREE = { type: 'worktree' };
+
+// The closest ancestor: of the merge bases of HEAD with the other branches
+// -- local ones, their upstreams and origin's default branch -- the one with
+// the fewest commits between it and HEAD, counted along HEAD's first
+// parents, the branch's own line of work. So a branch stacked on another
+// starts where that one ends, and one with main merged in starts at the
+// merge, as a pull request's diff would. The current branch and its own
+// upstream are left out, and so is any branch that contains HEAD.
+async function forkPoint(root) {
+    const head = await sha(root, 'HEAD');
+    const current = (await git(root, ['symbolic-ref', '--short', '-q', 'HEAD'])
+        .catch(() => '')).trim();
+    const own = new Set([current]);
+    if (current) {
+        const up = (await git(root, ['rev-parse', '--abbrev-ref', `${current}@{upstream}`])
+            .catch(() => '')).trim();
+        if (up) own.add(up);
+    }
+    const names = new Set();
+    const refs = await git(root, ['for-each-ref', '--no-contains', 'HEAD',
+        '--format=%(refname:short)%09%(upstream:short)', 'refs/heads']);
+    for (const line of refs.split('\n')) {
+        for (const name of line.split('\t')) if (name) names.add(name);
+    }
+    const def = (await git(root, ['symbolic-ref', '--short', '-q', 'refs/remotes/origin/HEAD'])
+        .catch(() => '')).trim();
+    if (def) names.add(def);
+    for (const name of own) names.delete(name);
+    for (const name of [...names]) {
+        if (name.endsWith(`/${current}`)) names.delete(name);
+    }
+
+    const measured = await Promise.all([...names].map(async name => {
+        try {
+            const base = (await git(root, ['merge-base', head, name])).trim();
+            if (base === head) return undefined;  // it contains HEAD
+            const n = Number(await git(root, ['rev-list', '--count', '--first-parent', `${base}..${head}`]));
+            const tip = await sha(root, name);
+            return { name, base, n, atTip: tip === base ? 0 : 1 };
+        } catch {
+            return undefined;
+        }
+    }));
+    // On a tie, the branch that ends right there names it best: a branch
+    // with main merged in shares main's merge base, but main is the one.
+    const best = measured.filter(Boolean).sort((a, b) => a.n - b.n || a.atTip - b.atTip)[0];
+    if (!best) throw new Error('no other branch to measure this one from');
+    return best;
+}
+
+async function parent(root, rev) {
+    return sha(root, `${rev}^`).catch(() => EMPTY_TREE);
+}
+
+// "A B", "A..B" or "A...B", the last from their merge base; a single
+// revision is compared with the working tree, as magit does.
+async function revisions(root) {
+    const text = await vscode.window.showInputBox({
+        title: 'Review revisions',
+        prompt: 'A B, A..B, or A...B for B since its merge base with A; one revision compares it with the working tree',
+        placeHolder: 'main...HEAD',
+    });
+    if (!text?.trim()) return undefined;
+    const s = text.trim();
+    let m;
+    if ((m = s.match(/^(\S+?)\.\.\.(\S+)$/))) {
+        const right = await sha(root, m[2]);
+        const left = (await git(root, ['merge-base', await sha(root, m[1]), right])).trim();
+        return { label: s, left: commit(left), right: commit(right) };
+    }
+    const parts = (m = s.match(/^(\S+?)\.\.(\S+)$/)) ? [m[1], m[2]] : s.split(/\s+/);
+    if (parts.length === 1) {
+        return { label: `${s} ↔ working tree`, left: commit(await sha(root, parts[0])), right: WORKTREE };
+    }
+    if (parts.length !== 2) throw new Error(`can't read "${s}" as two revisions`);
+    return { label: s, left: commit(await sha(root, parts[0])), right: commit(await sha(root, parts[1])) };
+}
+
+// The menu, in order. A choice's run gives the review's label and sides.
+const CHOICES = [
+    {
+        key: 'b', title: 'Branch', detail: 'since its closest ancestor, to HEAD',
+        run: async root => {
+            const f = await forkPoint(root);
+            return { label: `${f.name}…HEAD`, left: commit(f.base), right: commit(await sha(root, 'HEAD')) };
+        },
+    },
+    {
+        key: 'B', title: 'Branch and uncommitted', detail: 'since its closest ancestor, to the working tree',
+        run: async root => {
+            const f = await forkPoint(root);
+            return { label: `${f.name}…working tree`, left: commit(f.base), right: WORKTREE };
+        },
+    },
+    {
+        key: 'c', title: 'Last commit', detail: 'HEAD',
+        run: async root => {
+            const head = await sha(root, 'HEAD');
+            return { label: `HEAD (${head.slice(0, 8)})`, left: commit(await parent(root, head)), right: commit(head) };
+        },
+    },
+    {
+        key: 's', title: 'Staged', detail: 'the index against HEAD',
+        run: async root => ({ label: 'staged', left: commit(await sha(root, 'HEAD')), right: INDEX }),
+    },
+    {
+        key: 'u', title: 'Unstaged', detail: 'the working tree against the index',
+        run: async () => ({ label: 'unstaged', left: INDEX, right: WORKTREE }),
+    },
+    {
+        key: 'w', title: 'Uncommitted', detail: 'staged and unstaged, the working tree against HEAD',
+        run: async root => ({ label: 'uncommitted', left: commit(await sha(root, 'HEAD')), right: WORKTREE }),
+    },
+    {
+        key: 'r', title: 'Revisions…', detail: 'any two, typed',
+        run: revisions,
+    },
+];
+
+function diffArgs(left, right) {
+    if (left.type === 'index') return ['diff'];
+    if (right.type === 'index') return ['diff', '--cached', left.ref];
+    if (right.type === 'worktree') return ['diff', left.ref];
+    return ['diff', left.ref, right.ref];
+}
+
+async function listFiles(root, left, right) {
+    const out = await git(root, [...diffArgs(left, right), '--name-status', '-M', '-z']);
+    const t = out.split('\0');
+    const files = [];
+    for (let i = 0; i < t.length && t[i];) {
+        const status = t[i++];
+        if (status[0] === 'R' || status[0] === 'C') {
+            files.push({ status: status[0], oldPath: t[i++], path: t[i++] });
+        } else {
+            files.push({ status: status[0], path: t[i++] });
+        }
+    }
+    if (right.type === 'worktree') {
+        const untracked = await git(root, ['ls-files', '--others', '--exclude-standard', '-z']);
+        for (const p of untracked.split('\0')) if (p) files.push({ status: 'U', path: p });
+    }
+    return files;
+}
+
+async function listCommits(root, left, right) {
+    if (left.type !== 'commit' || left.ref === EMPTY_TREE) return [];
+    const tip = right.type === 'commit' ? right.ref : 'HEAD';
+    const out = await git(root, ['log', '--max-count=500',
+        '--format=%H%x1f%h%x1f%s%x1f%an, %ar%x1e', `${left.ref}..${tip}`]);
+    return out.split('\x1e').map(r => r.trim()).filter(Boolean).map(r => {
+        const [hash, short, subject, who] = r.split('\x1f');
+        return { hash, short, subject, who };
+    });
+}
+
+async function makeReview(root, spec) {
+    const [files, commits] = await Promise.all([
+        listFiles(root, spec.left, spec.right),
+        listCommits(root, spec.left, spec.right),
+    ]);
+    return { root, ...spec, files, commits, last: -1 };
+}
+
+// git: URIs as Source Control makes them: "" is the index on a diff's right
+// side, "~" on its left.
+function sideUri(r, rel, side, isLeft) {
+    const file = vscode.Uri.file(path.join(r.root, rel));
+    if (side.type === 'worktree') return file;
+    if (side.type === 'index') return gitApi.toGitUri(file, isLeft ? '~' : '');
+    return gitApi.toGitUri(file, side.ref);
+}
+
+// The first changed line on the right side, 0-based, from the first hunk of
+// a zero-context diff: where a diff of this file should open.
+async function firstChange(r, f) {
+    if (f.status === 'U' || f.status === 'D') return 0;
+    const paths = f.oldPath ? [f.oldPath, f.path] : [f.path];
+    const out = await git(r.root, [...diffArgs(r.left, r.right), '-U0', '-M', '--', ...paths])
+        .catch(() => '');
+    const m = out.match(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/m);
+    return m ? Math.max(Number(m[1]) - 1, 0) : 0;
+}
+
+async function openFile(i, preserveFocus) {
+    const r = review;
+    const f = r.files[i];
+    r.last = i;
+    const line = await firstChange(r, f);
+    // A file gone from the working tree has no right side to open there;
+    // the empty tree stands in, as it does on the left of an added file.
+    const right = f.status === 'D' && r.right.type === 'worktree'
+        ? gitApi.toGitUri(vscode.Uri.file(path.join(r.root, f.path)), EMPTY_TREE)
+        : sideUri(r, f.path, r.right, false);
+    const left = sideUri(r, f.oldPath || f.path, r.left, true);
+    await vscode.commands.executeCommand('vscode.diff', left, right,
+        `${path.basename(f.path)} (${r.label})`,
+        { preview: true, preserveFocus, selection: new vscode.Range(line, 0, line, 0) });
+    if (tree?.visible) {
+        tree.reveal(r.fileItems[i], { select: true, focus: false }).then(undefined, () => {});
+    }
+}
+
+// The file the active diff shows, by path, whatever opened it: this, Source
+// Control or GitLens.
+function currentIndex() {
+    const r = review;
+    const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+    const uris = input instanceof vscode.TabInputTextDiff ? [input.modified, input.original]
+        : input instanceof vscode.TabInputText ? [input.uri] : [];
+    for (const u of uris) {
+        const p = u.fsPath;
+        const i = r.files.findIndex(f =>
+            [f.path, f.oldPath].some(rel => rel && (p === path.join(r.root, rel) || p.endsWith(`/${rel}`))));
+        if (i !== -1) return i;
+    }
+    return r.last;
+}
+
+async function step(delta) {
+    if (!review || !review.files.length) {
+        vscode.window.showInformationMessage('Nothing under review: start with Review: Choose What to Review.');
+        return;
+    }
+    const cur = currentIndex();
+    const i = cur === -1 ? (delta > 0 ? 0 : review.files.length - 1) : cur + delta;
+    if (i < 0 || i >= review.files.length) {
+        vscode.window.setStatusBarMessage(`Review: ${i < 0 ? 'first' : 'last'} file`, 2000);
+        return;
+    }
+    await openFile(i, false);
+}
+
+function show(r, keepHistory) {
+    if (review && !keepHistory) history.push(review);
+    review = r;
+    const groups = [];
+    r.commitGroup = { kind: 'group', id: 'commits', title: `Commits (${r.commits.length})` };
+    r.fileGroup = { kind: 'group', id: 'files', title: `Files (${r.files.length})` };
+    r.commitItems = r.commits.map(c => ({ kind: 'commit', c, parent: r.commitGroup }));
+    r.fileItems = r.files.map((f, i) => ({ kind: 'file', f, i, parent: r.fileGroup }));
+    if (r.commits.length) groups.push({ kind: 'log' }, r.commitGroup);
+    groups.push(r.fileGroup);
+    r.groups = groups;
+    tree.description = r.label;
+    vscode.commands.executeCommand('setContext', 'review.canGoBack', history.length > 0);
+    vscode.commands.executeCommand('setContext', 'review.gitLensCompare',
+        !!vscode.extensions.getExtension('eamodio.gitlens')
+        && r.left.type !== 'index' && r.right.type !== 'index' && r.left.ref !== EMPTY_TREE);
+    treeChanged.fire();
+}
+
+async function start(root, choice) {
+    const spec = await choice.run(root);
+    if (!spec) return;
+    show({ ...(await makeReview(root, spec)), choice });
+    // The list comes into view, then the first file opens at its first
+    // change, taking the focus, so i/k work at once.
+    await vscode.commands.executeCommand('review.changes.focus');
+    await showLog(undefined, false);
+    if (review.files.length) await openFile(0, false);
+}
+
+async function menu() {
+    const root = await pickRoot();
+    if (!root) return;
+    const qp = vscode.window.createQuickPick();
+    qp.title = `Review ${path.basename(root)}`;
+    qp.placeholder = 'Press a key';
+    qp.items = CHOICES.map(c => ({ label: c.key, description: c.title, detail: c.detail, choice: c }));
+    const choice = await new Promise(resolve => {
+        // One key picks at once; any other keeps the list whole.
+        qp.onDidChangeValue(v => {
+            const c = CHOICES.find(c => c.key === v);
+            if (c) { resolve(c); qp.hide(); } else if (v) qp.value = '';
+        });
+        qp.onDidAccept(() => { resolve(qp.selectedItems[0]?.choice); qp.hide(); });
+        qp.onDidHide(() => resolve(undefined));
+        qp.show();
+    });
+    qp.dispose();
+    if (choice) await start(root, choice);
+}
+
+async function refresh() {
+    if (!review) return;
+    const r = review;
+    // Typed revisions are kept as typed; the other choices are measured anew,
+    // HEAD and the closest ancestor having perhaps moved.
+    const spec = r.choice && r.choice.key !== 'r' ? await r.choice.run(r.root) : r;
+    if (!spec) return;
+    show({ ...(await makeReview(r.root, spec)), choice: r.choice }, true);
+}
+
+// A commit in the list narrows the review to it; review.back returns.
+async function narrow(arg) {
+    const c = arg.c || arg;  // from the view's button, its element; else the commit
+    const r = review;
+    show(await makeReview(r.root, {
+        label: `${c.short} ${c.subject}`,
+        left: commit(await parent(r.root, c.hash)),
+        right: commit(c.hash),
+    }));
+    if (review.files.length) await openFile(0, false);
+}
+
+// The same range in GitLens's Search & Compare, for its tools: ref1 is the
+// newer side there, ref2 the older, and "" the working tree. It has no index,
+// so staged and unstaged reviews don't offer it.
+async function toGitLens() {
+    const r = review;
+    if (!r) return;
+    const ref = side => side.type === 'worktree' ? '' : side.ref;
+    await vscode.commands.executeCommand('gitlens.compareWith',
+        { repoPath: r.root, ref1: ref(r.right), ref2: ref(r.left) });
+}
+
+function back() {
+    const r = history.pop();
+    if (r) show(r, true);
+}
+
+// Markdown outside code spans goes in as written, but with HTML on for the
+// colours, a < there would open a tag, and a # at a line's start a heading.
+function messageMarkdown(text) {
+    return text.split(/(`[^`\n]*`)/).map((part, i) => i % 2 ? part
+        : part.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/^(\s*)#/mg, '$1\\#')).join('');
+}
+
+const color = (hex, text) => `<span style="color:${hex};">${text}</span>`;
+
+async function commitTooltip(root, hash) {
+    const base = await parent(root, hash);
+    const [meta, stat, names] = await Promise.all([
+        git(root, ['show', '-s', '--format=%an%x1f%aI%x1f%ar%x1f%h%x1f%B', hash]),
+        git(root, ['diff', '--shortstat', base, hash]),
+        git(root, ['diff', '--name-status', '-M', base, hash]),
+    ]);
+    const [author, iso, ago, short, message] = meta.split('\x1f');
+    const date = new Date(iso).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' });
+    const n = { A: 0, M: 0, D: 0 };
+    // Renamed, copied and retyped count as changed, as GitLens counts them.
+    for (const line of names.split('\n')) if (line) n[line[0] in n ? line[0] : 'M']++;
+    const files = (stat.match(/(\d+) files? changed/) || [, 0])[1];
+    const added = Number((stat.match(/(\d+) insertions?/) || [, 0])[1]);
+    const deleted = Number((stat.match(/(\d+) deletions?/) || [, 0])[1]);
+    const plural = (k, word) => `${k} ${word}${k === 1 ? '' : 's'}`;
+    const [subject, ...body] = message.trim().split('\n');
+
+    const md = new vscode.MarkdownString('', true);
+    md.supportHtml = true;
+    md.appendMarkdown('**').appendText(author).appendMarkdown(`** · $(history) ${ago} (${date})\n\n`);
+    md.appendMarkdown(`$(git-commit) \`${short}\` · ${color('#3fb950', `+${n.A}`)} ${color('#d29922', `~${n.M}`)} ${color('#f85149', `-${n.D}`)}`
+        + ` (${files} files changed) ${color('#3fb950', plural(added, 'addition'))}, ${color('#f85149', plural(deleted, 'deletion'))}\n\n---\n\n`);
+    md.appendMarkdown('**').appendText(subject).appendMarkdown('**\n\n');
+    md.appendMarkdown(messageMarkdown(body.join('\n').trim()));
+    md.appendMarkdown('\n\n---\n\n*Click to show it in the log; the filter button reviews it alone.*');
+    return md;
+}
+
+// The log: every commit of the review in full, newest first, as a page of its
+// own, a webview. One git log for the files' statuses and one for their line
+// counts, with merges diffed against their first parent, as the review does.
+async function loadLog(r) {
+    if (r.log) return r.log;
+    if (!r.commits.length) return (r.log = []);
+    const tip = r.right.type === 'commit' ? r.right.ref : 'HEAD';
+    const range = `${r.left.ref}..${tip}`;
+    const run = extra => git(r.root, ['log', '--max-count=500', '-M',
+        '--format=%x1e%H%x1f%h%x1f%an%x1f%aI%x1f%ar%x1f%B%x1d', '--diff-merges=first-parent', extra, range]);
+    const [names, nums] = await Promise.all([run('--name-status'), run('--numstat')]);
+    const records = out => out.split('\x1e').filter(Boolean).map(rec => {
+        const [head, diff = ''] = rec.split('\x1d');
+        return { head: head.split('\x1f'), lines: diff.split('\n').filter(Boolean) };
+    });
+    const counts = new Map(records(nums).map(x => [x.head[0], x.lines.map(l => l.split('\t'))]));
+    r.log = records(names).map(({ head, lines }) => {
+        const [hash, short, author, iso, ago, message] = head;
+        const files = lines.map(l => {
+            const t = l.split('\t');
+            return t[0][0] === 'R' || t[0][0] === 'C'
+                ? { status: t[0][0], oldPath: t[1], path: t[2] } : { status: t[0][0], path: t[1] };
+        });
+        const c = counts.get(hash) || [];
+        if (c.length === files.length) {
+            files.forEach((f, i) => { f.added = c[i][0]; f.deleted = c[i][1]; });
+        }
+        const sum = k => c.reduce((n, x) => n + (Number(x[k]) || 0), 0);
+        const [subject, ...body] = message.trim().split('\n');
+        return { hash, short, author, iso, ago, subject, body: body.join('\n').trim(), files, added: sum(0), deleted: sum(1) };
+    });
+    return r.log;
+}
+
+const html = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// All the messages through Cursor's own Markdown renderer at once, split
+// again at a marker paragraph; plain text if the renderer is not there.
+async function renderBodies(entries) {
+    const marker = i => `REVIEW-MARKER-${i}`;
+    const source = entries.map((e, i) => `${messageMarkdown(e.body)}\n\n${marker(i)}\n\n`).join('');
+    try {
+        const out = await vscode.commands.executeCommand('markdown.api.render', source);
+        const parts = String(out).split(/<p[^>]*>\s*REVIEW-MARKER-\d+\s*<\/p>\s*/);
+        if (parts.length >= entries.length) return parts.slice(0, entries.length);
+    } catch { /* below */ }
+    return entries.map(e => e.body ? `<pre>${html(e.body)}</pre>` : '');
+}
+
+async function logHtml(r, entries, webview, scrollTo) {
+    const nonce = [...Array(32)].map(() => Math.random().toString(36)[2]).join('');
+    const bodies = await renderBodies(entries);
+    const sections = entries.map((e, i) => {
+        const n = { A: 0, M: 0, D: 0 };
+        for (const f of e.files) n[f.status in n ? f.status : 'M']++;
+        const date = new Date(e.iso).toLocaleString('en-US', { dateStyle: 'long', timeStyle: 'short' });
+        const plural = (k, w) => `${k} ${w}${k === 1 ? '' : 's'}`;
+        const files = e.files.map(f => `<li><span class="st st-${html(f.status)}">${html(f.status)}</span> `
+            + `<a data-act="file" data-hash="${e.hash}" data-path="${html(f.path)}" data-old="${html(f.oldPath || '')}" data-status="${html(f.status)}">${html(f.path)}</a>`
+            + (f.oldPath ? ` <span class="dim">← ${html(f.oldPath)}</span>` : '')
+            + (f.added !== undefined ? ` <span class="add">+${html(f.added)}</span> <span class="del">-${html(f.deleted)}</span>` : '')
+            + '</li>').join('');
+        return `<section class="commit" id="c-${e.hash}">
+<div class="meta"><span class="author">${html(e.author)}</span> · ${html(e.ago)} <span class="dim">(${html(date)})</span></div>
+<div class="meta"><a class="sha" data-act="gitlens" data-hash="${e.hash}" title="Show in GitLens">${html(e.short)}</a>
+ · <span class="add">+${n.A}</span> <span class="mod">~${n.M}</span> <span class="del">-${n.D}</span>
+ (${plural(e.files.length, 'file')} changed) <span class="add">${plural(e.added, 'addition')}</span>, <span class="del">${plural(e.deleted, 'deletion')}</span>
+ · <a data-act="narrow" data-hash="${e.hash}">review this commit alone</a></div>
+<h2>${html(e.subject)}</h2>
+<div class="body">${bodies[i]}</div>
+<ul class="files">${files}</ul>
+</section>`;
+    }).join('\n');
+    return `<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src ${webview.cspSource} https: data:; script-src 'nonce-${nonce}';">
+<style>
+body { font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); color: var(--vscode-foreground); padding: 0 1.5em 3em; max-width: 60em; }
+.commit { border-bottom: 1px solid var(--vscode-panel-border); padding: 1em 0; }
+.commit.hl { background: var(--vscode-editor-findMatchHighlightBackground); }
+.meta { margin: .2em 0; }
+.author { font-weight: bold; }
+.dim { opacity: .7; }
+h2 { font-size: 1.15em; margin: .8em 0 .4em; }
+a { color: var(--vscode-textLink-foreground); cursor: pointer; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.sha, code, pre { font-family: var(--vscode-editor-font-family); }
+code { background: var(--vscode-textCodeBlock-background); padding: 0 .2em; border-radius: 3px; }
+pre { white-space: pre-wrap; }
+.add { color: var(--vscode-gitDecoration-addedResourceForeground); }
+.mod { color: var(--vscode-gitDecoration-modifiedResourceForeground); }
+.del { color: var(--vscode-gitDecoration-deletedResourceForeground); }
+.files { list-style: none; padding-left: 0; margin: .6em 0 0; font-family: var(--vscode-editor-font-family); }
+.st { display: inline-block; width: 1.2em; opacity: .8; }
+</style></head>
+<body data-scroll="${html(scrollTo || '')}">
+<p class="dim">${html(r.label)}: ${plural0(entries.length, 'commit')}, newest first. A file opens its diff in that commit; the hash opens GitLens.</p>
+${sections}
+<script nonce="${nonce}">
+const api = acquireVsCodeApi();
+document.addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    e.preventDefault();
+    if (a.dataset.act) api.postMessage({ type: a.dataset.act, hash: a.dataset.hash, path: a.dataset.path, old: a.dataset.old, status: a.dataset.status });
+    else if (a.getAttribute('href')) api.postMessage({ type: 'link', href: a.getAttribute('href') });
+});
+function scrollTo(hash) {
+    const el = document.getElementById('c-' + hash);
+    if (!el) return;
+    el.scrollIntoView({ block: 'start' });
+    el.classList.add('hl');
+    setTimeout(() => el.classList.remove('hl'), 1500);
+}
+window.addEventListener('message', e => { if (e.data && e.data.type === 'scroll') scrollTo(e.data.hash); });
+if (document.body.dataset.scroll) scrollTo(document.body.dataset.scroll);
+</script></body></html>`;
+}
+
+function plural0(k, w) {
+    return `${k} ${w}${k === 1 ? '' : 's'}`;
+}
+
+let logPanel;        // the log's webview, one for all reviews
+let logReview;       // the review it shows
+
+// Opens the log, with the focus or behind the active editor, scrolled to a
+// commit if given; drawn again only when the review is another.
+async function showLog(hash, focus) {
+    const r = review;
+    if (!r || !r.commits.length) return;
+    const entries = await loadLog(r);
+    const fresh = !logPanel;
+    if (fresh) {
+        logPanel = vscode.window.createWebviewPanel('review.log', 'Log',
+            { viewColumn: vscode.ViewColumn.Active, preserveFocus: !focus },
+            { enableScripts: true, retainContextWhenHidden: true, enableFindWidget: true });
+        logPanel.onDidDispose(() => { logPanel = undefined; logReview = undefined; });
+        logPanel.webview.onDidReceiveMessage(m => guarded(onLogMessage, m));
+    }
+    logPanel.title = `Log: ${r.label}`;
+    if (logReview !== r) {
+        logReview = r;
+        logPanel.webview.html = await logHtml(r, entries, logPanel.webview, hash);
+    } else if (hash) {
+        logPanel.webview.postMessage({ type: 'scroll', hash });
+    }
+    if (!fresh) logPanel.reveal(undefined, !focus);
+}
+
+// A file of one commit, from the log: its diff in that commit alone.
+async function openCommitFile(root, hash, f) {
+    const left = commit(await parent(root, hash));
+    const r = { root, left, right: commit(hash) };
+    const line = await firstChange(r, f);
+    await vscode.commands.executeCommand('vscode.diff',
+        sideUri(r, f.oldPath || f.path, left, true), sideUri(r, f.path, r.right, false),
+        `${path.basename(f.path)} (${hash.slice(0, 8)})`,
+        { preview: true, selection: new vscode.Range(line, 0, line, 0) });
+}
+
+async function onLogMessage(m) {
+    const r = logReview;
+    if (!r) return;
+    if (m.type === 'narrow') {
+        const c = r.commits.find(c => c.hash === m.hash);
+        if (c) await narrow(c);
+    } else if (m.type === 'gitlens') {
+        await vscode.commands.executeCommand('gitlens.showQuickCommitDetails', { repoPath: r.root, sha: m.hash });
+    } else if (m.type === 'file') {
+        await openCommitFile(r.root, m.hash, { path: m.path, oldPath: m.old || undefined, status: m.status });
+    } else if (m.type === 'link' && /^https?:\/\//.test(m.href)) {
+        await vscode.env.openExternal(vscode.Uri.parse(m.href));
+    }
+}
+
+const STATUS = { M: 'modified', A: 'added', D: 'deleted', R: 'renamed', C: 'copied', T: 'type changed', U: 'untracked' };
+
+const provider = {
+    onDidChangeTreeData: treeChanged.event,
+    getChildren(el) {
+        if (!review) return [];
+        if (!el) return review.groups;
+        if (el.id === 'commits') return review.commitItems;
+        if (el.id === 'files') return review.fileItems;
+        return [];
+    },
+    getParent(el) {
+        return el.parent;
+    },
+    // A commit's hover, filled in only when shown: what GitLens's shows.
+    async resolveTreeItem(item, el) {
+        if (el.kind === 'commit' && !item.tooltip) {
+            item.tooltip = await commitTooltip(review.root, el.c.hash).catch(e => e.message);
+        }
+        return item;
+    },
+    getTreeItem(el) {
+        if (el.kind === 'group') {
+            const item = new vscode.TreeItem(el.title, vscode.TreeItemCollapsibleState.Expanded);
+            item.id = `${review.label}:${el.id}`;
+            return item;
+        }
+        if (el.kind === 'log') {
+            const item = new vscode.TreeItem('Log');
+            item.description = 'every commit in full';
+            item.iconPath = new vscode.ThemeIcon('history');
+            item.command = { command: 'review.log', title: 'Show Log' };
+            return item;
+        }
+        if (el.kind === 'commit') {
+            const item = new vscode.TreeItem(el.c.subject);
+            item.description = `${el.c.short} · ${el.c.who}`;
+            item.iconPath = new vscode.ThemeIcon('git-commit');
+            item.contextValue = 'commit';
+            item.command = { command: 'review.showCommit', title: 'Show in Log', arguments: [el.c.hash] };
+            return item;
+        }
+        const f = el.f;
+        const item = new vscode.TreeItem(f.path);
+        item.resourceUri = vscode.Uri.file(path.join(review.root, f.path));
+        item.description = f.oldPath ? `${f.status} ← ${f.oldPath}` : f.status;
+        item.tooltip = `${f.path}: ${STATUS[f.status] || f.status}${f.oldPath ? `, from ${f.oldPath}` : ''}`;
+        item.command = { command: 'review.open', title: 'Open Diff', arguments: [el.i] };
+        return item;
+    },
+};
+
+async function guarded(fn, ...args) {
+    try {
+        await api();
+        return await fn(...args);
+    } catch (e) {
+        vscode.window.showErrorMessage(`Review: ${e.message}`);
+    }
+}
+
+function activate(context) {
+    tree = vscode.window.createTreeView('review.changes', { treeDataProvider: provider, showCollapseAll: true });
+    context.subscriptions.push(
+        tree,
+        vscode.commands.registerCommand('review.menu', () => guarded(menu)),
+        vscode.commands.registerCommand('review.nextFile', () => guarded(step, 1)),
+        vscode.commands.registerCommand('review.previousFile', () => guarded(step, -1)),
+        vscode.commands.registerCommand('review.refresh', () => guarded(refresh)),
+        vscode.commands.registerCommand('review.back', () => guarded(back)),
+        vscode.commands.registerCommand('review.toGitLens', () => guarded(toGitLens)),
+        vscode.commands.registerCommand('review.open', i => guarded(openFile, i, false)),
+        vscode.commands.registerCommand('review.narrow', c => guarded(narrow, c)),
+        vscode.commands.registerCommand('review.log', () => guarded(showLog, undefined, true)),
+        vscode.commands.registerCommand('review.showCommit', hash => guarded(showLog, hash, true)),
+    );
+}
+
+module.exports = { activate, deactivate() {} };

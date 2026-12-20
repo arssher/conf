@@ -714,4 +714,61 @@
         "key": "ctrl+q",
         "command": "-workbench.action.quit"
     },
+    // ---------------------------------------------------------------
+    // Review, the extension in vscode/review: ctrl+k g opens its menu of
+    // what to review, magit style, one key per choice (vscode/readme.txt).
+    // ctrl+k is vscode's chord prefix here, so a diff editor's ctrl+k below
+    // also stops its ctrl+k chords there.
+    //
+    // In a diff editor, i/k are the previous/next hunk and I/K the
+    // previous/next file of the review, where the side in focus is read-only
+    // and letters would type nothing: both sides of a committed range, the
+    // left of a working-tree diff. ctrl+i/k and ctrl+shift+i/k do the same
+    // on any side, the editable one included. Hunks are the diff editor's own
+    // commands, files Review's. The cost: in a diff editor, ctrl+k no longer
+    // reaches Delete All Right.
+    {
+        "key": "ctrl+k g",
+        "command": "review.menu"
+    },
+    {
+        "key": "i",
+        "command": "workbench.action.compareEditor.previousChange",
+        "when": "isInDiffEditor && editorTextFocus && editorReadonly"
+    },
+    {
+        "key": "k",
+        "command": "workbench.action.compareEditor.nextChange",
+        "when": "isInDiffEditor && editorTextFocus && editorReadonly"
+    },
+    {
+        "key": "shift+i",
+        "command": "review.previousFile",
+        "when": "isInDiffEditor && editorTextFocus && editorReadonly"
+    },
+    {
+        "key": "shift+k",
+        "command": "review.nextFile",
+        "when": "isInDiffEditor && editorTextFocus && editorReadonly"
+    },
+    {
+        "key": "ctrl+i",
+        "command": "workbench.action.compareEditor.previousChange",
+        "when": "isInDiffEditor && editorTextFocus"
+    },
+    {
+        "key": "ctrl+k",
+        "command": "workbench.action.compareEditor.nextChange",
+        "when": "isInDiffEditor && editorTextFocus"
+    },
+    {
+        "key": "ctrl+shift+i",
+        "command": "review.previousFile",
+        "when": "isInDiffEditor"
+    },
+    {
+        "key": "ctrl+shift+k",
+        "command": "review.nextFile",
+        "when": "isInDiffEditor"
+    },
 ]

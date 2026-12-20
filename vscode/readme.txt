@@ -135,3 +135,68 @@ A machine with sync.enable absent or false does not sync at all, which is
 equally safe. userDataSync.log, in the newest session directory under
 ~/.config/Code/logs (mac: ~/Library/Application Support/Code/logs), shows which
 resources each sync touched.
+
+
+Review, an extension of our own, in vscode/review: magit-style code review.
+
+Right cmd + k, then g, opens its menu -- cmd+r g in Cursor, whose chord prefix
+that is (its keybindings template swaps the key), ctrl+k g on linux. One key
+picks, without Enter:
+
+  b  the branch since its closest ancestor, to HEAD
+  B  the same, to the working tree
+  c  the last commit
+  s  staged: the index against HEAD
+  u  unstaged: the working tree against the index
+  w  uncommitted: the working tree against HEAD
+  r  any two revisions, typed: A B, A..B, A...B (from their merge base), or
+     one, against the working tree
+
+The closest ancestor: of the merge bases of HEAD with the other local
+branches, their upstreams and origin's default branch, the one fewest commits
+back along HEAD's first parents, the branch's own line of work. A branch
+stacked on another starts where that one ends; one with main merged in starts
+at the merge, as a pull request's diff does. extension.js has the rest.
+
+The Review view, in the Source Control sidebar, then lists the commits and
+the files changed, expanded, and the first file opens at once, at its first
+change, with the focus in it. A file opens as a two-column diff, at its first
+change, through the same git: URIs Source Control uses. A commit's hover
+shows its whole message and its stats, as GitLens's does.
+
+The log, the list's first entry, is every commit of the review in full on a
+page of its own, newest first: author, date, stats, the message rendered
+through Cursor's Markdown, and the files, each opening its diff in that
+commit. A review opens it behind its first diff, and a commit's click
+scrolls it there. Its filter button, on the row or in the log, narrows the
+review to that commit, and the view's back arrow returns. The page is a
+webview with a strict content policy: a message's HTML shows as text. Its
+compare button sends the same range to GitLens's Search & Compare, for its
+tools; not for staged or unstaged, as GitLens compares no index. In a diff
+editor:
+
+  i / k             previous / next hunk     where the side in focus is
+  I / K             previous / next file     read-only, so letters type
+                                             nothing
+  ctrl+i / ctrl+k   the same, on any side    the editable one too
+  ctrl+shift+i / k
+
+Hunks are the diff editor's own compareEditor.previousChange and nextChange;
+files are Review's, which find the current one by its path, so they also work
+from a diff that Source Control or GitLens opened. On mac, karabiner delivers
+a physical ctrl + i/k and ctrl + shift + i/k to vscode and Cursor as ctrl +
+option + i/k and ctrl + option + shift + i/k, which the mac keybindings bind:
+plain ctrl+k is Delete All Right, the key karabiner's kill line sends for left
+cmd + g, and stays so. Its rule's description says why that ctrl+k is not
+caught too. On linux, ctrl+k chords stop in a diff editor.
+
+It runs where the repository is, extensionKind workspace: in the desktop app
+for a local window, in the server on the remote host for a remote one. So
+.chezmoiscripts/run_onchange_after_71-vscode-review.sh packs it and installs
+it into both, whenever its files change: the Mac's Cursor and vscode, and the
+newest Cursor or vscode server on a machine that hosts one -- one install
+serves all of a server's versions, which share an extensions directory. A
+server that appears later, as on a fresh machine's first connect, gets it at
+the next change, or after `chezmoi state delete-bucket --bucket=scriptState`
+and an apply. Plain JavaScript with no dependencies, so the files are the
+package; open windows take a change at their next Reload Window.

@@ -164,6 +164,16 @@
            [{:key :b :modi {:mandatory [:left_command :shift]}} :!Thyphen  :vscode]
            [{:key :f :modi {:mandatory [:left_command :shift]}} :!TShyphen :vscode]]}
 
+  ;; Review's hunk and file keys, out of kill line's way: kill line sends
+  ;; ctrl+k for left cmd + g, which is vscode's Delete All Right, and karabiner
+  ;; never feeds a rule's output back through the rules, so only a physical
+  ;; ctrl + i/k is caught. Either control key, hence the long form.
+  {:des "Review's hunk and file keys in vscode and Cursor: physical ctrl + i/k, I/K"
+   :rules [[{:key :i :modi {:mandatory [:control]}}        :!TOi  :vscode]
+           [{:key :k :modi {:mandatory [:control]}}        :!TOk  :vscode]
+           [{:key :i :modi {:mandatory [:control :shift]}} :!TOSi :vscode]
+           [{:key :k :modi {:mandatory [:control :shift]}} :!TOSk :vscode]]}
+
   ;; cmd+option+arrow is previous/next tab in firefox and in chrome alike.
   ;; Not ctrl+tab, which can be set to recently-used order rather than
   ;; positional.

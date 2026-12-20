@@ -1,0 +1,117 @@
+{
+  "name": "review",
+  "displayName": "Review",
+  "description": "Magit-style code review: pick what to review from a one-key menu, then step through its commits, files and hunks. Built and installed from the dotfiles; vscode/readme.txt there says how.",
+  "publisher": "arseny",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "activationEvents": [
+    "onCommand:review.menu",
+    "onView:review.changes"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "review.menu",
+        "title": "Review: Choose What to Review"
+      },
+      {
+        "command": "review.nextFile",
+        "title": "Review: Next File"
+      },
+      {
+        "command": "review.previousFile",
+        "title": "Review: Previous File"
+      },
+      {
+        "command": "review.refresh",
+        "title": "Review: Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "review.back",
+        "title": "Review: Back to the Previous Review",
+        "icon": "$(arrow-left)"
+      },
+      {
+        "command": "review.toGitLens",
+        "title": "Review: Open in GitLens Search & Compare",
+        "icon": "$(compare-changes)"
+      },
+      {
+        "command": "review.log",
+        "title": "Review: Show Log",
+        "icon": "$(history)"
+      },
+      {
+        "command": "review.narrow",
+        "title": "Review This Commit Alone",
+        "icon": "$(filter)"
+      }
+    ],
+    "views": {
+      "scm": [
+        {
+          "id": "review.changes",
+          "name": "Review"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "review.changes",
+        "contents": "Nothing under review.\n[Choose What to Review](command:review.menu)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "review.toGitLens",
+          "when": "view == review.changes && review.gitLensCompare",
+          "group": "navigation@0"
+        },
+        {
+          "command": "review.back",
+          "when": "view == review.changes && review.canGoBack",
+          "group": "navigation@1"
+        },
+        {
+          "command": "review.refresh",
+          "when": "view == review.changes",
+          "group": "navigation@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "review.back",
+          "when": "review.canGoBack"
+        },
+        {
+          "command": "review.toGitLens",
+          "when": "review.gitLensCompare"
+        },
+        {
+          "command": "review.narrow",
+          "when": "false"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "review.narrow",
+          "when": "view == review.changes && viewItem == commit",
+          "group": "inline"
+        }
+      ]
+    }
+  }
+}

@@ -7,5 +7,9 @@
        keybindings.json; `chezmoi re-add` works there and not here, since this
        is a template. include reads the file as it is, with no template
        processing, so its // comments arrive intact -- keybindings.json is
-       JSONC. */ -}}
-{{ include "private_Library/private_Application Support/private_Code/User/keybindings.json" -}}
+       JSONC.
+
+       One key differs: Review's menu is cmd+k g in vscode, whose chord
+       prefix cmd+k is, and cmd+r g here, since Cursor keeps cmd+k for itself
+       and moved vscode's cmd+k chords to cmd+r. */ -}}
+{{ include "private_Library/private_Application Support/private_Code/User/keybindings.json" | replace "\"key\": \"cmd+k g\"" "\"key\": \"cmd+r g\"" -}}
