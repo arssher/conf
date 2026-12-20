@@ -1,0 +1,30 @@
+{{- /* Rendered only on macOS, and only once Ubuntu Mono and fontTools are both
+       here; empty, chezmoi skips it and records nothing. */ -}}
+{{- $python := "" -}}
+{{- range list "/opt/homebrew/opt/fonttools/libexec/bin/python" "/usr/local/opt/fonttools/libexec/bin/python" -}}
+{{-   if and (not $python) (stat .) }}{{ $python = . }}{{ end -}}
+{{- end -}}
+{{- $fonts := joinPath .chezmoi.homeDir "Library/Fonts" -}}
+{{- if and (eq .chezmoi.os "darwin") $python (stat (joinPath $fonts "UbuntuMono-Regular.ttf")) -}}
+#!/bin/bash
+#
+# Ubuntu Mono derivative Math, Ubuntu Mono with the maths symbols it lacks
+# added from Iosevka Term, built by fonts/ubuntu-mono-math.py and installed
+# for this user. Built here rather than kept in the repo: the two fonts'
+# licences forbid distributing a mix of them.
+#
+# The template renders this only once Ubuntu Mono and fontTools are both
+# here, so a machine that gets them later -- bootstrap_mac.sh installs them
+# after its first apply -- builds it at the next apply. run_onchange_ builds
+# it again when the build changes, through this hash:
+# ubuntu-mono-math.py  {{ include "fonts/ubuntu-mono-math.py" | sha256sum }}
+# The Iosevka files are fetched once, into ~/.cache/ubuntu-mono-math. Emacs
+# takes the font up at its next start.
+set -euo pipefail
+
+fonts={{ $fonts | quote }}
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+{{ $python | quote }} -I {{ joinPath .chezmoi.sourceDir "fonts/ubuntu-mono-math.py" | quote }} "$fonts" "$dir"
+cp "$dir"/*.ttf "$fonts/"
+{{ end -}}

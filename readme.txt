@@ -68,9 +68,10 @@ Things that are easy to get wrong:
     git mv dot_bash_scripts/archive/foo.sh dot_bash_scripts/bin/executable_foo.sh
   A few of them lack +x, so chmod when promoting.
 
-  docs/, bootstrap/ and vscode/ are likewise tracked but not applied. vscode/
-  holds only notes now: its keybindings and settings.json are applied per
-  platform, see Shortcuts below.
+  docs/, bootstrap/, vscode/ and fonts/ are likewise tracked but not applied.
+  vscode/ holds only notes now: its keybindings and settings.json are applied
+  per platform, see Shortcuts below. fonts/ holds a build that a script runs,
+  see Ubuntu Mono derivative Math below.
 
 
 Shell startup files:
@@ -316,6 +317,27 @@ Claude Code and the macOS system proxy:
   It and less-color, less's syntax colouring by bat (.sh_env's LESSOPEN), are
   the only things under ~/.local/bin managed here. The rest of that directory
   is installed software, which chezmoi leaves alone.
+
+
+Ubuntu Mono derivative Math:
+
+  Ubuntu Mono lacks most maths symbols -- arrows, ∀ ∃ ∧ ∨, ⟨ ⟩ -- and apps
+  fill them in from wider fonts, so monospaced text with them, tables above
+  all, goes out of line. fonts/ubuntu-mono-math.py takes them from Iosevka
+  Term, whose cells are as wide, and scales them to Ubuntu Mono's
+  proportions. On macOS, a chezmoi script builds the font into
+  ~/Library/Fonts once Ubuntu Mono and fontTools are there, both from
+  bootstrap_mac.sh, and again whenever the build changes:
+  .chezmoiscripts/run_onchange_after_80-ubuntu-mono-math.sh.tmpl. Emacs
+  prefers it to plain Ubuntu Mono where it is installed.
+
+  Built, not committed: the Ubuntu Font Licence and Iosevka's OFL each want
+  any part of their font distributed under that licence alone, so a mix of
+  the two may not be distributed at all. A build on the machine is not
+  distribution.
+
+  macOS only for now: linux would need fontTools installed and the
+  fonts-ubuntu files found.
 
 
 Content kept outside this repo:

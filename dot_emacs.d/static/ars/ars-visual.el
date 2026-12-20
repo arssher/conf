@@ -91,13 +91,20 @@ the frame will be maximized after disabling fullscreen state."
    )
 )
 
-(defvar ars-default-font "Ubuntu Mono" "Default face font, used only if installed")
+(require 'seq)
+
+(defvar ars-default-fonts '("Ubuntu Mono derivative Math" "Ubuntu Mono")
+  "Default face fonts, best first: the first one installed is used")
 
 (defun ars-apply-default-font (&optional frame)
-  "Set the default face to `ars-default-font' if this machine has that font.
-Does nothing when it is missing: macOS ships no Ubuntu Mono until the
+  "Set the default face to the first of `ars-default-fonts' this machine has.
+Does nothing when it has none: macOS ships no Ubuntu Mono until the
 font-ubuntu-mono cask is installed, and naming a font that is not there makes
 every new graphical frame complain.
+
+Ubuntu Mono derivative Math is Ubuntu Mono with the maths symbols it lacks,
+built by a chezmoi script (readme.txt there).  Without it those symbols come
+from wider fonts, and tables with them drift.
 
 `find-font' needs a live display to answer and returns nil for everything
 without one -- even for fonts that are installed -- so this cannot simply be
@@ -109,12 +116,14 @@ argument here.
 macOS, wider than Ubuntu Mono, so code in markdown -- spans, blocks, tables
 -- came out wider than the text around it, and the borders of a wrapped
 table drifted on every line with a code span."
-  (when (and (display-graphic-p frame)
-	     (find-font (font-spec :name ars-default-font) frame))
-    ;; t for the frames yet to be made, FRAME for the one in hand
-    (set-face-attribute 'default t :font ars-default-font)
-    (set-face-attribute 'default frame :font ars-default-font)
-    (set-face-attribute 'fixed-pitch t :family ars-default-font)
-    (set-face-attribute 'fixed-pitch frame :family ars-default-font)))
+  (let ((font (and (display-graphic-p frame)
+		   (seq-find (lambda (name) (find-font (font-spec :name name) frame))
+			     ars-default-fonts))))
+    (when font
+      ;; t for the frames yet to be made, FRAME for the one in hand
+      (set-face-attribute 'default t :font font)
+      (set-face-attribute 'default frame :font font)
+      (set-face-attribute 'fixed-pitch t :family font)
+      (set-face-attribute 'fixed-pitch frame :family font))))
 
 (provide 'ars-visual)

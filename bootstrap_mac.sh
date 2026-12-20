@@ -299,6 +299,13 @@ defaults write NSGlobalDomain AppleMenuBarVisibleInFullscreen -bool false
 # from then on, not the ones already open.
 brew install --cask font-ubuntu-mono
 
+# fontTools, for Ubuntu Mono derivative Math -- Ubuntu Mono with the maths
+# symbols it lacks -- which a chezmoi script builds once fontTools and Ubuntu
+# Mono are both here (see readme.txt). This apply builds it, still ahead of
+# emacs.
+brew install fonttools
+chezmoi apply
+
 # Emacs: the ns port, to stay on the same version as linux. emacs-plus carries
 # native-comp and the system-appearance patch. The cask is a prebuilt binary of
 # that same formula built with default options -- which is all this machine
