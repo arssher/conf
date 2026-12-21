@@ -154,5 +154,29 @@ For `jit-lock-after-change-extend-region-functions'."
   (add-hook 'jit-lock-after-change-extend-region-functions
             #'ars-markdown-ts-extend-to-paragraph nil t))
 
+;; A bare URL in the text, one written without link syntax, opened a mail
+;; to it rather than the page: markdown-ts--fontify-bare-uri meant to give the
+;; mailto: prefix to bare email addresses alone, but tests the match's buffer
+;; position against 0, which it never is, so every bare URL got one too, and
+;; following it called url-mail-command.  Emacs bug#81703; fixed on master in
+;; 5919ac3fac, not in the emacs-31 branch, so 31.1 has it.  This strips the
+;; prefix again where what follows it is a URL, which a real mailto: target
+;; never is; drop it once the Emacs here has the fix.
+(defvar markdown-ts--bare-url-regexp)
+
+(defun ars-markdown-ts-unmail-bare-url (args)
+  "Drop a mailto: wrongly put before a bare URL in ARGS.
+For `:filter-args' advice on `markdown-ts--make-link-button'."
+  (pcase-let ((`(,beg ,end ,url) args))
+    (if (and (stringp url)
+             (string-prefix-p "mailto:" url)
+             (string-match-p (concat "\\`" markdown-ts--bare-url-regexp)
+                             (substring url (length "mailto:"))))
+        (list beg end (substring url (length "mailto:")))
+      args)))
+
+(advice-add 'markdown-ts--make-link-button
+            :filter-args #'ars-markdown-ts-unmail-bare-url)
+
 (message "ars-markdown loaded")
 (provide 'ars-markdown)
