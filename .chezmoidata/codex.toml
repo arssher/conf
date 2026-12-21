@@ -58,3 +58,14 @@
 # worth keeping for a dev server.  Cmd-click already sends a single link out,
 # per external-browser-link-shortcut.
 "desktop.open-link-in-target-preference" = "external-browser"
+
+[codex.ensure.hooks]
+
+# Hands a session the CLAUDE.local.md files Claude Code would load, which
+# Codex never reads itself; hooks/claude-local-md.py says why and how.
+# Ensured rather than set, as in claude.toml: other programs add their own
+# hooks to the same lists in this file, and setting a list would drop theirs on
+# every apply.
+SessionStart = [
+  { hooks = [ { type = "command", command = "python3 -I ~/.codex/hooks/claude-local-md.py", timeout = 10 } ] },
+]

@@ -231,6 +231,16 @@ Codex config:
   and a setValueAtPath beside the ones already there -- in that order, for the
   reason the template gives.
 
+  codex.toml has two tables: settings, enforced on every apply, and ensure
+  entries, appended to lists that others add to as well, such as
+  hooks.SessionStart, unless an equal entry is already there. That list
+  carries hooks/claude-local-md.py, which hands a session the CLAUDE.local.md
+  files Claude Code would load and Codex never reads itself.
+
+  A machine can set keys of its own in ~/.codex/config.local-settings.toml,
+  which the merge reads if it exists; the template's header has the format.
+  After changing it, apply as below.
+
   If the managed settings already match, the file is left byte for byte
   unchanged. Changing one re-serializes TOML, preserving other settings'
   values but normalizing formatting and dropping comments. Apply just this
@@ -359,6 +369,10 @@ Content kept outside this repo:
                                        ensure entries for settings.json, as
                                        in claude.toml, see the Claude Code
                                        settings notes above
+    ~/.codex/config.local-settings.toml
+                                       settings for config.toml, as in
+                                       codex.toml, see the Codex config notes
+                                       above
   An installer that appends to .zshrc -- a completion line, say -- belongs in
   ~/.zshrc.local instead: move the line there, then apply.
 
