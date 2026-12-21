@@ -74,9 +74,18 @@
 # the instructions ask for, such as reporting back to the session that started
 # it.  A denial reaches me as the agent's question in its chat, not a prompt.
 #
-# The security policy it applies is policy.md there, which auto_review.policy
-# in this file replaces whole, and which a managed requirements.toml can
-# replace (guardian_policy_config) or extend (guardian_extra_policy).
+# The security policy it applies fills one slot of that prompt, and the first
+# of these that is set fills it, the rest unread: guardian_policy_config in a
+# managed requirements.toml (/etc/codex/, root's), auto_review.policy in
+# config.toml -- from this file, or a machine's own in
+# ~/.config/chezmoi/codex.local.toml -- and only then Codex's own,
+# codex-rs/prompts/templates/guardian/policy.md in its sources.  So
+# auto_review.policy replaces policy.md whole, despite Codex's comment on it
+# ("Additional policy instructions"): to add a rule, copy policy.md of the
+# installed Codex version, append to it, and keep the copy in step with Codex
+# by hand.  Only guardian_extra_policy, in requirements.toml too, is added
+# after the policy rather than instead of it.  Worth doing only once the
+# reviewer actually stops what it should let through.
 "approvals_reviewer" = "auto_review"
 
 [codex.ensure.hooks]
