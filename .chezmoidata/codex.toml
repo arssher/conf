@@ -61,20 +61,22 @@
 
 # Send approval requests -- a command outside the sandbox, the network, an MCP
 # tool that asks -- to Codex's automatic reviewer rather than to me: it stops
-# only what looks unsafe, as Claude Code's auto mode does.  Its policy is not
-# configurable here (only a managed requirements.toml takes extra rules); what
-# must pass without review goes in ~/.codex/rules instead.  "user", the
-# default, asks me every time.
+# only what looks unsafe, as Claude Code's auto mode does.  "user", the
+# default, asks me every time.  What must pass without review goes in
+# ~/.codex/rules instead.
 #
-# It is a judgment, not a rule.  Per its own prompt, in the Codex binary, it
-# weighs an action's risk and whether the transcript authorizes it, lets low
-# and medium risk through, and stops high risk the user didn't specifically
-# ask for.  The transcript is the session's conversation from its first message
-# on, tool calls included, so a spawned agent's brief is in it: what the brief
-# asks for, such as reporting back to the session that started it, counts as
-# asked.  Whether the reviewer also sees the instruction files (AGENTS.md and
-# the like) is unclear, so put what matters in the brief.  A denial reaches me
-# as the agent's question in its chat, not as a prompt.
+# It is a judgment, not a rule; its prompt is in Codex's sources,
+# codex-rs/prompts/templates/guardian/.  It weighs an action's risk and whether
+# trusted content authorizes it, lets low and medium risk through, and stops
+# high risk the user didn't specifically ask for.  Trusted content is the user
+# and developer messages of the session's transcript and its AGENTS.md files.
+# So a spawned agent's brief, its first user message, counts, and so does what
+# the instructions ask for, such as reporting back to the session that started
+# it.  A denial reaches me as the agent's question in its chat, not a prompt.
+#
+# The security policy it applies is policy.md there, which auto_review.policy
+# in this file replaces whole, and which a managed requirements.toml can
+# replace (guardian_policy_config) or extend (guardian_extra_policy).
 "approvals_reviewer" = "auto_review"
 
 [codex.ensure.hooks]
