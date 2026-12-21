@@ -27,15 +27,16 @@
        wrote it, and comparing the two through toToml compares values, blind
        to the layout that differs anyway.
 
-       A machine can set keys of its own, without this repo knowing which, in
-       ~/.codex/config.local-settings.toml: the shape of the settings table in
-       .chezmoidata/codex.toml, a quoted dotted path per key --
-       "sandbox_workspace_write.writable_roots" = ["/scratch"], say.  They go
-       in after the repo's, so on the same key the machine wins.  Without the
-       file nothing changes; a malformed one stops the apply with the
-       template's error.  Codex itself reads no such file.  It belongs to
-       whatever puts it there, and this re-renders only on apply: after
-       changing it, run chezmoi apply ~/.codex/config.toml.
+       A machine can add its own, without this repo knowing what, in
+       ~/.config/chezmoi/codex.local.toml: the shape of
+       .chezmoidata/codex.toml, its codex.settings and codex.ensure tables --
+       "sandbox_workspace_write.writable_roots" = ["/scratch"] under
+       [codex.settings], say.  Its settings go in after the repo's, so on the
+       same key the machine wins; its ensure entries join the repo's.  Without
+       the file nothing changes; a malformed one stops the apply with the
+       template's error.  Codex itself never reads it.  It belongs to whatever
+       puts it there, and this re-renders only on apply: after changing it,
+       run chezmoi apply ~/.codex/config.toml.
 
        ensure entries come last, as in the Claude Code settings merge: each is
        appended to its list -- section, then key, as in hooks.SessionStart --
@@ -47,25 +48,29 @@
 {{- range $path, $value := .codex.settings -}}
 {{-   $config = setValueAtPath $path $value $config -}}
 {{- end -}}
-{{- $local := joinPath .chezmoi.homeDir ".codex/config.local-settings.toml" -}}
-{{- if stat $local -}}
-{{-   range $path, $value := include $local | fromToml -}}
-{{-     $config = setValueAtPath $path $value $config -}}
-{{-   end -}}
+{{- $local := dict -}}
+{{- $localPath := joinPath .chezmoi.homeDir ".config/chezmoi/codex.local.toml" -}}
+{{- if stat $localPath -}}
+{{-   $local = dig "codex" (dict) (include $localPath | fromToml) -}}
 {{- end -}}
-{{- range $section, $lists := .codex.ensure -}}
-{{-   range $key, $entries := $lists -}}
-{{-     $current := dig $section $key (list) $config -}}
-{{-     $seen := list -}}
-{{-     range $entry := $current -}}
-{{-       $seen = append $seen (toJson $entry) -}}
-{{-     end -}}
-{{-     range $entry := $entries -}}
-{{-       if not (has (toJson $entry) $seen) -}}
-{{-         $current = append $current $entry -}}
+{{- range $path, $value := dig "settings" (dict) $local -}}
+{{-   $config = setValueAtPath $path $value $config -}}
+{{- end -}}
+{{- range $table := list .codex.ensure (dig "ensure" (dict) $local) -}}
+{{-   range $section, $lists := $table -}}
+{{-     range $key, $entries := $lists -}}
+{{-       $current := dig $section $key (list) $config -}}
+{{-       $seen := list -}}
+{{-       range $entry := $current -}}
+{{-         $seen = append $seen (toJson $entry) -}}
 {{-       end -}}
+{{-       range $entry := $entries -}}
+{{-         if not (has (toJson $entry) $seen) -}}
+{{-           $current = append $current $entry -}}
+{{-         end -}}
+{{-       end -}}
+{{-       $config = setValueAtPath (printf "%s.%s" $section $key) $current $config -}}
 {{-     end -}}
-{{-     $config = setValueAtPath (printf "%s.%s" $section $key) $current $config -}}
 {{-   end -}}
 {{- end -}}
 {{- if eq (toToml $config) (toToml $live) -}}

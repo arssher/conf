@@ -237,9 +237,10 @@ Codex config:
   carries hooks/claude-local-md.py, which hands a session the CLAUDE.local.md
   files Claude Code would load and Codex never reads itself.
 
-  A machine can set keys of its own in ~/.codex/config.local-settings.toml,
-  which the merge reads if it exists; the template's header has the format.
-  After changing it, apply as below.
+  A machine can add settings and ensure entries of its own in
+  ~/.config/chezmoi/codex.local.toml, shaped as codex.toml, which the merge
+  reads if it exists; the template's header has the details. After changing
+  it, apply as below.
 
   If the managed settings already match, the file is left byte for byte
   unchanged. Changing one re-serializes TOML, preserving other settings'
@@ -269,9 +270,10 @@ Claude Code settings:
   tool may install there, wrapped by a plugin that repoints statusLine.command
   at its own script on every prompt.
 
-  A machine can add entries of its own to such lists in
-  ~/.claude/settings.local-ensure.json, which the merge reads if it exists;
-  the template's header has the format. After changing it, apply as below.
+  A machine can add settings, ensure entries and defaults of its own in
+  ~/.config/chezmoi/claude.local.toml, shaped as claude.toml, which the merge
+  reads if it exists; the template's header has the details. After changing
+  it, apply as below.
 
   As with Codex, a file whose managed keys already match is left byte for
   byte unchanged; fixing a drifted one rewrites it with sorted keys.
@@ -362,17 +364,16 @@ Content kept outside this repo:
     ~/.zshenv.local                    sourced last by .zshenv; keep it silent
     ~/.config/chezmoi/ignore.local     more .chezmoiignore patterns, for a
                                        machine that must not get some files
+    ~/.config/chezmoi/claude.local.toml
+                                       more of claude.toml, merged into
+                                       ~/.claude/settings.json, see the Claude
+                                       Code settings notes above
+    ~/.config/chezmoi/codex.local.toml more of codex.toml, merged into
+                                       ~/.codex/config.toml, see the Codex
+                                       config notes above
     ~/.config/karabiner/karabiner.local.json
                                        merged into karabiner.json, see the
                                        karabiner notes above
-    ~/.claude/settings.local-ensure.json
-                                       ensure entries for settings.json, as
-                                       in claude.toml, see the Claude Code
-                                       settings notes above
-    ~/.codex/config.local-settings.toml
-                                       settings for config.toml, as in
-                                       codex.toml, see the Codex config notes
-                                       above
   An installer that appends to .zshrc -- a completion line, say -- belongs in
   ~/.zshrc.local instead: move the line there, then apply.
 

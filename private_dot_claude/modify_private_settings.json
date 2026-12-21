@@ -28,32 +28,35 @@
        The private_ is for the mode: Claude Code keeps the file at 0600, and
        without it the pinned umask would make it 0644.
 
-       A machine can ensure entries of its own, without this repo knowing
-       what, in ~/.claude/settings.local-ensure.json: JSON in the ensure
-       table's shape, section, then key, then the list of entries --
-       {"permissions": {"allow": ["Bash(make:*)"]}}, say.  They go in after
-       the repo's, the same way.  Without the file nothing changes; a
-       malformed one -- not JSON, empty, a list where an object belongs --
-       stops the apply with the template's error.  The name keeps clear of
-       settings.local.json, which Claude Code reads itself.  The file
-       belongs to whatever puts it there, and this re-renders only on apply:
-       after changing it, run chezmoi apply ~/.claude/settings.json. */ -}}
+       A machine can add its own, without this repo knowing what, in
+       ~/.config/chezmoi/claude.local.toml: the shape of
+       .chezmoidata/claude.toml, its claude.settings, claude.ensure and
+       claude.defaults tables.  Its settings go in after the repo's and its
+       defaults before them, so on the same key the machine wins; its ensure
+       entries join the repo's.  Without the file nothing changes; a
+       malformed one stops the apply with the template's error.  Claude Code
+       itself never reads it.  The file belongs to whatever puts it there, and
+       this re-renders only on apply: after changing it, run
+       chezmoi apply ~/.claude/settings.json. */ -}}
 {{- $config := dict -}}
 {{- $live := dict -}}
 {{- if trim .chezmoi.stdin -}}
 {{-   $config = fromJson .chezmoi.stdin -}}
 {{-   $live = fromJson .chezmoi.stdin -}}
 {{- end -}}
-{{- range $key, $value := .claude.defaults -}}
-{{-   if not (hasKey $config $key) -}}
-{{-     $config = set $config $key $value -}}
+{{- $local := dict -}}
+{{- $localPath := joinPath .chezmoi.homeDir ".config/chezmoi/claude.local.toml" -}}
+{{- if stat $localPath -}}
+{{-   $local = dig "claude" (dict) (include $localPath | fromToml) -}}
+{{- end -}}
+{{- range $defaults := list (dig "defaults" (dict) $local) .claude.defaults -}}
+{{-   range $key, $value := $defaults -}}
+{{-     if not (hasKey $config $key) -}}
+{{-       $config = set $config $key $value -}}
+{{-     end -}}
 {{-   end -}}
 {{- end -}}
-{{- $ensure := list .claude.ensure -}}
-{{- $local := joinPath .chezmoi.homeDir ".claude/settings.local-ensure.json" -}}
-{{- if stat $local -}}
-{{-   $ensure = append $ensure (include $local | fromJson) -}}
-{{- end -}}
+{{- $ensure := list .claude.ensure (dig "ensure" (dict) $local) -}}
 {{- range $table := $ensure -}}
 {{-   range $section, $lists := $table -}}
 {{-     range $key, $entries := $lists -}}
@@ -71,8 +74,10 @@
 {{-     end -}}
 {{-   end -}}
 {{- end -}}
-{{- range $path, $value := .claude.settings -}}
-{{-   $config = setValueAtPath $path $value $config -}}
+{{- range $settings := list .claude.settings (dig "settings" (dict) $local) -}}
+{{-   range $path, $value := $settings -}}
+{{-     $config = setValueAtPath $path $value $config -}}
+{{-   end -}}
 {{- end -}}
 {{- if and (trim .chezmoi.stdin) (eq (toJson $config) (toJson $live)) -}}
 {{- .chezmoi.stdin -}}
