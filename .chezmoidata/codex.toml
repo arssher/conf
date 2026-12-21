@@ -59,6 +59,14 @@
 # per external-browser-link-shortcut.
 "desktop.open-link-in-target-preference" = "external-browser"
 
+# Send approval requests -- a command outside the sandbox, the network, an MCP
+# tool that asks -- to Codex's automatic reviewer rather than to me: it stops
+# only what looks unsafe, as Claude Code's auto mode does.  Its policy is not
+# configurable here (only a managed requirements.toml takes extra rules); what
+# must pass without review goes in ~/.codex/rules instead.  "user", the
+# default, asks me every time.
+"approvals_reviewer" = "auto_review"
+
 [codex.ensure.hooks]
 
 # Hands a session the CLAUDE.local.md files Claude Code would load, which
