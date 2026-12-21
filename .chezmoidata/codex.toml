@@ -65,6 +65,16 @@
 # configurable here (only a managed requirements.toml takes extra rules); what
 # must pass without review goes in ~/.codex/rules instead.  "user", the
 # default, asks me every time.
+#
+# It is a judgment, not a rule.  Per its own prompt, in the Codex binary, it
+# weighs an action's risk and whether the transcript authorizes it, lets low
+# and medium risk through, and stops high risk the user didn't specifically
+# ask for.  The transcript is the session's conversation from its first message
+# on, tool calls included, so a spawned agent's brief is in it: what the brief
+# asks for, such as reporting back to the session that started it, counts as
+# asked.  Whether the reviewer also sees the instruction files (AGENTS.md and
+# the like) is unclear, so put what matters in the brief.  A denial reaches me
+# as the agent's question in its chat, not as a prompt.
 "approvals_reviewer" = "auto_review"
 
 [codex.ensure.hooks]
