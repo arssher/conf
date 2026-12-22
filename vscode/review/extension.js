@@ -351,6 +351,18 @@ function sideUri(r, rel, side, isLeft) {
     return gitApi.toGitUri(file, side.ref);
 }
 
+// A diff's two sides, left and right. git:'s provider fails the whole diff
+// on a path its ref lacks ("file not found") but reads the empty tree as an
+// empty file, so the empty tree stands in on the side a file is missing
+// from: the left of an added or untracked file, the right of a deleted one.
+function diffUris(r, f) {
+    const empty = () => gitApi.toGitUri(vscode.Uri.file(path.join(r.root, f.path)), EMPTY_TREE);
+    return [
+        f.status === 'A' || f.status === 'U' ? empty() : sideUri(r, f.oldPath || f.path, r.left, true),
+        f.status === 'D' ? empty() : sideUri(r, f.path, r.right, false),
+    ];
+}
+
 // The first changed line on the right side, 0-based, from the first hunk of
 // a zero-context diff: where a diff of this file should open.
 async function firstChange(r, f) {
@@ -367,12 +379,7 @@ async function openFile(i, preserveFocus) {
     const f = r.files[i];
     r.last = i;
     const line = await firstChange(r, f);
-    // A file gone from the working tree has no right side to open there;
-    // the empty tree stands in, as it does on the left of an added file.
-    const right = f.status === 'D' && r.right.type === 'worktree'
-        ? gitApi.toGitUri(vscode.Uri.file(path.join(r.root, f.path)), EMPTY_TREE)
-        : sideUri(r, f.path, r.right, false);
-    const left = sideUri(r, f.oldPath || f.path, r.left, true);
+    const [left, right] = diffUris(r, f);
     await vscode.commands.executeCommand('vscode.diff', left, right,
         `${path.basename(f.path)} (${r.label})`,
         { preview: true, preserveFocus, selection: new vscode.Range(line, 0, line, 0) });
@@ -855,8 +862,7 @@ async function openCommitFile(root, hash, f) {
     const left = commit(await parent(root, hash));
     const r = { root, left, right: commit(hash) };
     const line = await firstChange(r, f);
-    await vscode.commands.executeCommand('vscode.diff',
-        sideUri(r, f.oldPath || f.path, left, true), sideUri(r, f.path, r.right, false),
+    await vscode.commands.executeCommand('vscode.diff', ...diffUris(r, f),
         `${path.basename(f.path)} (${hash.slice(0, 8)})`,
         { preview: true, selection: new vscode.Range(line, 0, line, 0) });
 }
