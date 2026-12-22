@@ -164,7 +164,10 @@ The Review view, in the Source Control sidebar, then lists the commits and
 the files changed, expanded, and the first file opens at once, at its first
 change, with the focus in it. A file opens as a two-column diff, at its first
 change, through the same git: URIs Source Control uses. A commit's hover
-shows its whole message and its stats, as GitLens's does.
+shows its whole message and its stats, as GitLens's does. Each file shows the
+lines it adds and deletes, +12 -3, with GitHub's five green and red blocks as
+its icon, and the Files row their totals; they come a moment after the list,
+as git has to diff every file for them, some 40 s for 15000 files.
 
 The log, the list's first entry, is every commit of the review in full on a
 page of its own, newest first: author, date, stats, the message rendered

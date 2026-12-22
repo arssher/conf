@@ -18,6 +18,7 @@
 
 const vscode = require('vscode');
 const cp = require('child_process');
+const fs = require('fs');
 const path = require('path');
 
 // git's empty tree: the left side of the first commit.
@@ -225,6 +226,102 @@ async function listFiles(root, left, right) {
     return files;
 }
 
+// The lines each file of a review adds and deletes, filled in after the
+// review shows, and the view drawn again with them: the names cost git next
+// to nothing, the counts a diff of every file, some 40 s for 15000 files.
+// The reviews shown share the files they were made with, so this finds its
+// own by them.
+async function countLines(root, left, right, files) {
+    const stat = await git(root, [...diffArgs(left, right), '--numstat', '-M', '-z']).catch(() => '');
+    const counts = numstat(stat);
+    await Promise.all(files.map(async f => {
+        Object.assign(f, f.status === 'U' ? await lineCount(path.join(root, f.path)) : counts.get(f.path));
+    }));
+    if (review?.files === files && review.fileGroup) {
+        review.fileGroup.description = delta(total(files));
+        treeChanged.fire(review.fileGroup);
+    }
+}
+
+function total(files) {
+    return files.reduce((t, f) => f.added === undefined ? t
+        : { added: t.added + f.added, deleted: t.deleted + f.deleted }, { added: 0, deleted: 0 });
+}
+
+// git's --numstat -z: the lines added and deleted in each file, by its path,
+// the new one for a rename or copy, whose record has an empty path followed
+// by the old and the new one; "-" for both is a binary file.
+function numstat(out) {
+    const counts = new Map();
+    const t = out.split('\0');
+    for (let i = 0; i < t.length && t[i];) {
+        const m = t[i++].match(/^(-|\d+)\t(-|\d+)\t(.*)$/s);
+        if (!m) continue;
+        const file = m[3] || (i++, t[i++]);
+        counts.set(file, m[1] === '-' ? { binary: true } : { added: Number(m[1]), deleted: Number(m[2]) });
+    }
+    return counts;
+}
+
+// An untracked file's lines, all of them added: none counted for a binary
+// file, nor for one too big to read for this.
+async function lineCount(file) {
+    try {
+        if ((await fs.promises.stat(file)).size > 8 << 20) return {};
+        const data = await fs.promises.readFile(file);
+        if (data.includes(0)) return { binary: true };
+        let n = 0;
+        for (const b of data) if (b === 10) n++;
+        if (data.length && data[data.length - 1] !== 10) n++;
+        return { added: n, deleted: 0 };
+    } catch {
+        return {};
+    }
+}
+
+// "+12 -3", or "binary", or nothing where a file wasn't counted.
+function delta(c) {
+    return c.binary ? 'binary' : c.added === undefined ? '' : `+${c.added} -${c.deleted}`;
+}
+
+// GitHub's diffstat as a counted file's icon: five blocks, green for the
+// added lines' share and red for the deleted, grey for the rest where fewer
+// than five lines changed. Squares would shrink to a dotted line in the 16 px
+// an icon gets, so they stand tall as bars. A tree row's text takes no colour
+// of its own, so the numbers stay in the description and the colours go
+// here. Each pattern is an SVG per theme, written at its first use in a
+// session to the extension's storage, on the host it runs on; the window
+// loads it from there like any of an extension's files.
+const DIFFSTAT = {
+    light: { added: '#1a7f37', deleted: '#cf222e', none: '#d0d7de' },
+    dark: { added: '#3fb950', deleted: '#f85149', none: '#484f58' },
+};
+let iconDir;              // the extension's storage, set by activate
+const written = new Set();
+function diffstatIcon(f) {
+    const changed = f.added + f.deleted;
+    const colored = Math.min(5, changed);
+    let green = changed ? Math.round(colored * f.added / changed) : 0;
+    if (f.added && !green) green = 1;
+    if (f.deleted && green === colored) green--;  // a deletion shows, however few
+    const red = colored - green;
+    const icon = {};
+    for (const theme of ['light', 'dark']) {
+        const file = path.join(iconDir, `diffstat-${green}${red}-${theme}.svg`);
+        if (!written.has(file)) {
+            const c = DIFFSTAT[theme];
+            const rects = [0, 1, 2, 3, 4].map(i => `<rect x="${(i * 3.35).toFixed(2)}" y="3.5" `
+                + `width="2.6" height="9" rx="0.4" fill="${i < green ? c.added : i < colored ? c.deleted : c.none}"/>`);
+            fs.mkdirSync(iconDir, { recursive: true });
+            fs.writeFileSync(file, '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" '
+                + `viewBox="0 0 16 16">${rects.join('')}</svg>\n`);
+            written.add(file);
+        }
+        icon[theme] = vscode.Uri.file(file);
+    }
+    return icon;
+}
+
 async function listCommits(root, left, right) {
     if (left.type !== 'commit' || left.ref === EMPTY_TREE) return [];
     const tip = right.type === 'commit' ? right.ref : 'HEAD';
@@ -241,6 +338,7 @@ async function makeReview(root, spec) {
         listFiles(root, spec.left, spec.right),
         listCommits(root, spec.left, spec.right),
     ]);
+    countLines(root, spec.left, spec.right, files);
     return { root, ...spec, files, commits, last: -1 };
 }
 
@@ -481,6 +579,7 @@ function show(r, keepHistory) {
     const groups = [];
     r.commitGroup = { kind: 'group', id: 'commits', title: `Commits (${r.commits.length})` };
     r.fileGroup = { kind: 'group', id: 'files', title: `Files (${r.files.length})` };
+    if (r.files.some(f => f.added !== undefined)) r.fileGroup.description = delta(total(r.files));
     r.commitItems = r.commits.map(c => ({ kind: 'commit', c, parent: r.commitGroup }));
     r.fileItems = r.files.map((f, i) => ({ kind: 'file', f, i, parent: r.fileGroup }));
     if (r.commits.length) groups.push({ kind: 'log' }, r.commitGroup);
@@ -802,6 +901,7 @@ const provider = {
         if (el.kind === 'group') {
             const item = new vscode.TreeItem(el.title, vscode.TreeItemCollapsibleState.Expanded);
             item.id = `${review.label}:${el.id}`;
+            item.description = el.description;
             return item;
         }
         if (el.kind === 'log') {
@@ -822,8 +922,18 @@ const provider = {
         const f = el.f;
         const item = new vscode.TreeItem(f.path);
         item.resourceUri = vscode.Uri.file(path.join(review.root, f.path));
-        item.description = f.oldPath ? `${f.status} ← ${f.oldPath}` : f.status;
-        item.tooltip = `${f.path}: ${STATUS[f.status] || f.status}${f.oldPath ? `, from ${f.oldPath}` : ''}`;
+        if (f.added !== undefined) {
+            try {
+                item.iconPath = diffstatIcon(f);
+            } catch {
+                // the file-type icon, then
+            }
+        }
+        item.description = [f.oldPath ? `${f.status} ← ${f.oldPath}` : f.status, delta(f)]
+            .filter(Boolean).join('  ');
+        const lines = f.binary ? ', binary' : f.added === undefined ? ''
+            : `, ${plural0(f.added, 'line')} added, ${f.deleted} deleted`;
+        item.tooltip = `${f.path}: ${STATUS[f.status] || f.status}${f.oldPath ? `, from ${f.oldPath}` : ''}${lines}`;
         item.command = { command: 'review.open', title: 'Open Diff', arguments: [el.i] };
         return item;
     },
@@ -839,6 +949,7 @@ async function guarded(fn, ...args) {
 }
 
 function activate(context) {
+    iconDir = context.globalStorageUri.fsPath;
     tree = vscode.window.createTreeView('review.changes', { treeDataProvider: provider, showCollapseAll: true });
     context.subscriptions.push(
         tree,
