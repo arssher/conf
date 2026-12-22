@@ -310,6 +310,12 @@ Claude Code and Codex skills:
   other words, and only then; and as an archos it may say so to the agents
   it started, granting no more than is its own to approve.
 
+  private_dot_claude/skills/green-light is /gl: the green light on a PR,
+  driven to the end without asking -- my review submitted on someone
+  else's, ours merged -- with the comments, rebases and labels on the way.
+  The model takes it up when its archos, I or the agent that started it,
+  says so in other words, and only then.
+
   private_dot_claude/skills/reread is /rr: re-read the instruction files
   and invoked skills the session loaded, after they may have changed. Not
   /rc, which is the built-in alias of /remote-control and would win. A
@@ -321,8 +327,8 @@ Claude Code and Codex skills:
   temporary file and an atomic rename, checked before and after.
 
   Codex gets the same files through symlinks in private_dot_codex/skills.
-  It goes by `name` alone, mentioned with a dollar: $nc, $xp, $ity, $rr,
-  $safe-rename. Each skill's agents/openai.yaml, where there is one, is
+  It goes by `name` alone, mentioned with a dollar: $nc, $xp, $ity, $gl,
+  $rr, $safe-rename. Each skill's agents/openai.yaml, where there is one, is
   Codex's twin of disable-model-invocation, and Claude Code ignores it.
 
 
