@@ -302,21 +302,27 @@ Claude Code and Codex skills:
   private_dot_claude/skills/xp is /explain: explain something I ask about,
   new to me or a side topic, not necessarily from the conversation.
 
+  private_dot_claude/skills/ity is /i-trust-you: go ahead with what you
+  think is right, deciding the open questions yourself. The model also
+  takes it up when its archos, I or the agent that started it, says so in
+  other words, and only then; and as an archos it may say so to the agents
+  it started, granting no more than is its own to approve.
+
   private_dot_claude/skills/rr is /reread: re-read the instruction files
   and invoked skills the session loaded, after they may have changed. Not
   /rc, which is the built-in alias of /remote-control and would win. A
   session also hears of a changed instruction file or skill at its next
   prompt, from private_dot_claude/hooks/instructions-changed.sh.
 
-  private_dot_claude/skills/safe-rename is the one the model picks up by
+  private_dot_claude/skills/safe-rename is one the model picks up by
   itself: edit a file other sessions may edit at the same moment through a
   temporary file and an atomic rename, checked before and after.
 
   Codex gets the same files through symlinks in private_dot_codex/skills.
   It goes by `name` alone, mentioned with a dollar: $noclue, $explain,
-  $reread, $safe-rename. Each skill's agents/openai.yaml, where there is
-  one, is Codex's twin of disable-model-invocation, and Claude Code ignores
-  it.
+  $i-trust-you, $reread, $safe-rename. Each skill's agents/openai.yaml,
+  where there is one, is Codex's twin of disable-model-invocation, and
+  Claude Code ignores it.
 
 
 Claude Code and the macOS system proxy:
