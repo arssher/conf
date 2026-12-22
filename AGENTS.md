@@ -38,6 +38,10 @@ not fold it into this file.
 - Commit subjects name the thing touched, then say what changed in lowercase:
   `.profile: guard the .cargo/env sourcing`.  Commit in the source dir as
   usual, only when asked.
+- Keep what you add to notes and rules -- the agent instructions applied
+  from here, readme.txt, a skill -- concise; reasoning is welcome, as long as
+  it is concise too.  Describe what a thing holds and when it helps rather
+  than command; save commands for what must hold.
 - A skill's `description` is a short what-and-when, a sentence or two.
   Claude Code and Codex list every skill's description in every session;
   the body, which has the rest, loads only when the skill runs.
