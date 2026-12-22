@@ -721,11 +721,26 @@ python3 -m venv ~/venv/calibre
 #
 # Three things it cannot do at all: render a page to pixels, report text with
 # coordinates, and redact -- removing the content rather than drawing a black
-# box over text that is still there underneath. PyMuPDF is the library for
-# those and was passed over: AGPL or a paid licence, 58MB against 4, and none
-# of it needed yet. Revisit if it is.
+# box over text that is still there underneath. PyMuPDF below does those.
 #
 # Own venv for the reason the calibre one above has one, tied to brew's python
 # minor version the same way.
 python3 -m venv ~/venv/pypdf
 ~/venv/pypdf/bin/pip install pypdf
+
+# PyMuPDF, for the three pypdf cannot do: render a page to pixels, report text
+# with its coordinates, and redact.  Its own API covers the rest of pypdf's
+# ground too, so a script needing any of the three wants nothing else.
+#
+# Brew's formula, not a venv: the venvs above are for libraries brew has no
+# formula for, and this one installs into brew python's own site-packages, so
+# `python3 -c "import pymupdf"` works with no path of its own.  (The old `fitz`
+# name still imports, with a deprecation warning.)  It is built against brew's
+# mupdf and bound to python@3.15; brew rebuilds it when either moves, and
+# unlike the venvs there is nothing here to redo by hand.
+#
+# AGPL-3.0-only, which is what kept it out before -- fine for a tool run
+# locally, but anything built on it and given to other people has to carry the
+# source with it or buy Artifex's commercial licence.  The other objection was
+# size, and that stands: 2MB of bindings on top of 70MB of mupdf.
+brew install pymupdf
