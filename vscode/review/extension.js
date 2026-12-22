@@ -79,8 +79,12 @@ const WORKTREE = { type: 'worktree' };
 // the fewest commits between it and HEAD, counted along HEAD's first
 // parents, the branch's own line of work. So a branch stacked on another
 // starts where that one ends, and one with main merged in starts at the
-// merge, as a pull request's diff would. The current branch and its own
-// upstream are left out, and so is any branch that contains HEAD.
+// merge, as a pull request's diff would. That count stops at the merge,
+// though: every merge base on main's side of it, from where the branch
+// forked to the commit merged in, is as many first parents back. Of those
+// the newest is the one, which has the fewest commits between it and HEAD
+// in all. The current branch and its own upstream are left out, and so is
+// any branch that contains HEAD.
 async function forkPoint(root) {
     const head = await sha(root, 'HEAD');
     const current = (await git(root, ['symbolic-ref', '--short', '-q', 'HEAD'])
@@ -110,15 +114,18 @@ async function forkPoint(root) {
             const base = (await git(root, ['merge-base', head, name])).trim();
             if (base === head) return undefined;  // it contains HEAD
             const n = Number(await git(root, ['rev-list', '--count', '--first-parent', `${base}..${head}`]));
+            const total = Number(await git(root, ['rev-list', '--count', `${base}..${head}`]));
             const tip = await sha(root, name);
-            return { name, base, n, atTip: tip === base ? 0 : 1 };
+            return { name, base, n, total, atTip: tip === base ? 0 : 1 };
         } catch {
             return undefined;
         }
     }));
     // On a tie, the branch that ends right there names it best: a branch
     // with main merged in shares main's merge base, but main is the one.
-    const best = measured.filter(Boolean).sort((a, b) => a.n - b.n || a.atTip - b.atTip)[0];
+    // Failing that, origin's default branch does, which has moved on.
+    const best = measured.filter(Boolean).sort((a, b) => a.n - b.n || a.total - b.total
+        || a.atTip - b.atTip || (b.name === def) - (a.name === def))[0];
     if (!best) throw new Error('no other branch to measure this one from');
     return best;
 }
