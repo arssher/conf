@@ -200,11 +200,21 @@ stop in a diff editor.
 
 It runs where the repository is, extensionKind workspace: in the desktop app
 for a local window, in the server on the remote host for a remote one. So
-.chezmoiscripts/run_onchange_after_71-vscode-review.sh packs it and installs
-it into both, whenever its files change: the Mac's Cursor and vscode, and the
-newest Cursor or vscode server on a machine that hosts one -- one install
-serves all of a server's versions, which share an extensions directory. A
-server that appears later, as on a fresh machine's first connect, gets it at
-the next change, or after `chezmoi state delete-bucket --bucket=scriptState`
-and an apply. Plain JavaScript with no dependencies, so the files are the
-package; open windows take a change at their next Reload Window.
+.chezmoiscripts/run_onchange_after_71-vscode-extensions.sh packs it and
+installs it into both, whenever its files change: the Mac's Cursor and vscode,
+and the newest Cursor or vscode server on a machine that hosts one -- one
+install serves all of a server's versions, which share an extensions
+directory. A server that appears later, as on a fresh machine's first connect,
+gets it at the next change, or after
+`chezmoi state delete-bucket --bucket=scriptState` and an apply. Plain
+JavaScript with no dependencies, so the files are the package; open windows
+take a change at their next Reload Window.
+
+Markdown Width, the other extension of ours, in vscode/markdown-width: the
+Markdown preview at about 80 characters a line, as Markdown files here are
+written, rather than the window's full width. Only CSS, which the preview
+takes from extensions through markdown.previewStyles: body at 80ch, the width
+of 80 zeros, near 80 letters of its proportional font. Not markdown.styles, a
+plain setting: its absolute path is read on the remote host in a remote
+window, where the home directory has another name, so one value can't serve
+both; an extension, installed on both sides like Review, can.

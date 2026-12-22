@@ -1,0 +1,19 @@
+{
+  "name": "markdown-width",
+  "displayName": "Markdown Width",
+  "description": "The Markdown preview at about 80 characters a line, as the Markdown files here are written. Built and installed from the dotfiles; vscode/readme.txt there says how.",
+  "publisher": "arseny",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "contributes": {
+    "markdown.previewStyles": [
+      "./preview.css"
+    ]
+  }
+}

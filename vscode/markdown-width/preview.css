@@ -1,0 +1,8 @@
+/* Markdown Width: the preview at about 80 characters a line, as the
+   Markdown files here are written, rather than the window's full width.
+   ch is the width of a "0", near the average letter of the preview's
+   proportional font, so a line holds about 80; the preview's own padding
+   stays outside it. */
+body {
+  max-width: 80ch;
+}

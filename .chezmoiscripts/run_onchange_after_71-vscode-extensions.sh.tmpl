@@ -1,0 +1,67 @@
+#!/bin/bash
+#
+# Our extensions, each a directory in vscode/ -- Review and Markdown Width --
+# packed into a .vsix and installed wherever they can run: into the Mac's
+# Cursor and vscode, and into the Cursor or vscode server of a machine that
+# remote windows open, since they run where the repository is
+# (vscode/readme.txt). A .vsix is a zip with the extension under extension/,
+# which is all a file install reads.
+#
+# run_onchange_ reruns this when an extension changes, through these hashes
+# of their files, and --force installs a changed build under the same
+# version; a file added to an extension needs its line here too:
+# review/package.json          {{ include "vscode/review/package.json" | sha256sum }}
+# review/extension.js          {{ include "vscode/review/extension.js" | sha256sum }}
+# markdown-width/package.json  {{ include "vscode/markdown-width/package.json" | sha256sum }}
+# markdown-width/preview.css   {{ include "vscode/markdown-width/preview.css" | sha256sum }}
+# Open windows pick up a change on their next reload.
+#
+# A server keeps every Cursor version's extensions in one directory, so one
+# install, through its newest version's CLI, serves them all, and later
+# versions too. A server that comes later -- the first connect to a fresh
+# machine -- gets them at the next change, or after
+# `chezmoi state delete-bucket --bucket=scriptState` and an apply. Desktop
+# CLIs are taken from inside the apps, not PATH: on a remote host, `cursor`
+# and `code` may well be some other tool.
+set -euo pipefail
+
+src={{ joinPath .chezmoi.sourceDir "vscode" | quote }}
+extensions=(review markdown-width)
+
+clis=()
+{{- if eq .chezmoi.os "darwin" }}
+for cli in "/Applications/Cursor.app/Contents/Resources/app/bin/cursor" \
+           "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"; do
+    if [ -x "$cli" ]; then clis+=("$cli"); fi
+done
+{{- end }}
+for pattern in "$HOME/.cursor-server/bin/*/*/bin/cursor-server" \
+               "$HOME/.vscode-server/bin/*/bin/code-server"; do
+    # shellcheck disable=SC2086 -- the pattern is meant to expand
+    newest=$(ls -t $pattern 2>/dev/null | head -n 1 || true)
+    if [ -n "$newest" ]; then clis+=("$newest"); fi
+done
+if [ ${#clis[@]} -eq 0 ]; then
+    echo "vscode-extensions: no Cursor or vscode here -- skipped"
+    exit 0
+fi
+
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+for ext in "${extensions[@]}"; do
+    mkdir -p "$dir/$ext/extension"
+    cp "$src/$ext"/* "$dir/$ext/extension/"
+    if command -v zip >/dev/null; then
+        (cd "$dir/$ext" && zip -qr "../$ext.vsix" extension)
+    else
+        (cd "$dir/$ext" && python3 -m zipfile -c "../$ext.vsix" extension)
+    fi
+done
+for cli in "${clis[@]}"; do
+    for ext in "${extensions[@]}"; do
+        echo "vscode-extensions: installing $ext with $cli"
+        # Node's deprecation warnings are the server's, not ours.
+        "$cli" --install-extension "$dir/$ext.vsix" --force 2>&1 |
+            { grep -v -E 'DEP0[0-9]+|trace-deprecation' || true; }
+    done
+done
