@@ -38,6 +38,9 @@ not fold it into this file.
 - Commit subjects name the thing touched, then say what changed in lowercase:
   `.profile: guard the .cargo/env sourcing`.  Commit in the source dir as
   usual, only when asked.
+- A skill's `description` is a short what-and-when, a sentence or two.
+  Claude Code and Codex list every skill's description in every session;
+  the body, which has the rest, loads only when the skill runs.
 
 Per-directory notes live beside the thing they describe:
 [dot_emacs.d/kbd-diagram/AGENTS.md](dot_emacs.d/kbd-diagram/AGENTS.md),

@@ -1,6 +1,6 @@
 ---
 name: safe-rename
-description: Edit a file other sessions may edit at the same moment -- a shared board, log or notes file -- without losing their changes, through a temporary file and an atomic rename, checked before and after. Use for every edit of such a file.
+description: Edit a file other sessions may edit at the same moment -- a shared board, log or notes file -- without losing their changes. Use for every edit of such a file.
 ---
 
 # Safe rename
