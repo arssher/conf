@@ -324,8 +324,6 @@ Claude Code and Codex skills:
   It goes by `name` alone, mentioned with a dollar: $nc, $xp, $ity, $rr,
   $safe-rename. Each skill's agents/openai.yaml, where there is one, is
   Codex's twin of disable-model-invocation, and Claude Code ignores it.
-  .chezmoiremove deletes the directories the skills had before, under
-  their short names.
 
 
 Claude Code and the macOS system proxy:
