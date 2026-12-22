@@ -6,9 +6,9 @@
 // changes, or any two revisions. The Review view, in the Source Control
 // sidebar, then lists the commits and the files changed, expanded. A file
 // opens as a two-column diff, and review.nextFile and review.previousFile
-// step through the files from inside the diff. Hunks need nothing of ours:
-// the diff editor's own compareEditor.nextChange and previousChange do them.
-// The keys are in the user's keybindings, not here (vscode/readme.txt).
+// step through the files from inside the diff, review.nextChange and
+// review.previousChange through its hunks, stopping at the ends. The keys
+// are in the user's keybindings, not here (vscode/readme.txt).
 //
 // It runs where the repository is -- extensionKind workspace, so on the
 // remote host for a remote window -- and calls git itself; the built-in git
@@ -311,6 +311,168 @@ async function step(delta) {
         return;
     }
     await openFile(i, false);
+}
+
+// Hunks are the diff editor's own: compareEditor.nextChange and
+// previousChange step from the modified side's cursor, by the editor's own
+// changes, but wrap around at the ends, with no setting to stop them. The
+// editor's changes aren't in the extension API (textEditorDiffInformation
+// is still a proposal), so Review diffs the two sides itself, only to see
+// whether any change lies beyond the cursor, and stops if none does. Lines
+// compare as the editor compares them, and an insertion or deletion counts
+// only where it lies beyond the cursor wherever the editor slides it. The
+// editor's own alignment of lines, weighted by their length, isn't copied,
+// so its changes may still differ from these now and then; should it wrap
+// all the same, the cursor goes back. Against vscode's own diff, the copy
+// monaco-editor ships, on some 3000 changed files with the cursor at each change, these stopped
+// short of a change it had twice in 21000 steps, and let it wrap 73 times.
+async function stepChange(dir) {
+    const command = dir > 0 ? 'workbench.action.compareEditor.nextChange'
+        : 'workbench.action.compareEditor.previousChange';
+    const group = vscode.window.tabGroups.activeTabGroup;
+    const input = group.activeTab?.input;
+    const modified = input instanceof vscode.TabInputTextDiff
+        && vscode.window.visibleTextEditors.find(e =>
+            e.document.uri.toString() === input.modified.toString()
+            && (e.viewColumn === undefined || e.viewColumn === group.viewColumn));
+    if (!modified) return vscode.commands.executeCommand(command);
+
+    const line = modified.selection.active.line + 1;  // 1-based, as the editor counts
+    const count = modified.document.lineCount;
+    const trim = vscode.workspace.getConfiguration('diffEditor', input.modified)
+        .get('ignoreTrimWhitespace', true);
+    // Without the other side, as with a scheme no provider serves, the
+    // editor steps alone, and only the cursor's going back stops it.
+    const changes = await vscode.workspace.openTextDocument(input.original)
+        .then(original => lineChanges(original, modified.document, trim), () => undefined);
+    const end = `Review: ${dir > 0 ? 'last' : 'first'} change`;
+    if (changes) {
+        const more = dir > 0
+            ? line < count && changes.some(c => c.lowest + 1 > line)
+            : changes.some(c => c.highest + 1 < line);
+        if (!more) {
+            vscode.window.setStatusBarMessage(end, 2000);
+            return;
+        }
+    }
+
+    const before = modified.selection;
+    let moved;
+    const seen = new Promise(resolve => {
+        const sub = vscode.window.onDidChangeTextEditorSelection(e => {
+            if (e.textEditor === modified) { sub.dispose(); resolve(e.selections[0]); }
+        });
+        setTimeout(() => { sub.dispose(); resolve(undefined); }, 300);
+    }).then(s => { moved = s; });
+    await vscode.commands.executeCommand(command);
+    if (!moved) await seen;
+    const after = moved ?? modified.selection;
+    if (dir > 0 ? after.active.line < before.active.line : after.active.line > before.active.line) {
+        modified.selection = before;
+        modified.revealRange(before, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
+        vscode.window.setStatusBarMessage(end, 2000);
+    }
+}
+
+// The changes between two documents' lines, for stepChange: each the
+// modified side's lines [start, end), 0-based, with the lowest and highest
+// line an insertion or deletion can start at as it slides over lines that
+// are the same at both of its ends. Undefined past 2000 edits, as the walk
+// back keeps memory quadratic in them; the last result is kept, as the same
+// diff is asked about at every step.
+let lastChanges;
+function lineChanges(a, b, trim) {
+    const key = `${a.uri}@${a.version}\n${b.uri}@${b.version}\n${trim}`;
+    if (lastChanges?.key === key) return lastChanges.changes;
+    const ids = new Map();
+    const lines = doc => {
+        const out = [];
+        for (let i = 0; i < doc.lineCount; i++) {
+            const t = doc.lineAt(i).text;
+            const k = trim ? t.trim() : t;
+            let id = ids.get(k);
+            if (id === undefined) ids.set(k, id = ids.size);
+            out.push(id);
+        }
+        return out;
+    };
+    const A = lines(a), B = lines(b);
+    let changes = myers(A, B, 2000);
+    if (changes) changes = slide(changes, A, B);
+    lastChanges = { key, changes };
+    return changes;
+}
+
+// Myers' O(ND) diff of two arrays: the runs of edits between equal
+// stretches, as { aStart, aEnd, bStart, bEnd }, or undefined past `limit`
+// edits.
+function myers(a, b, limit) {
+    let pre = 0;
+    while (pre < a.length && pre < b.length && a[pre] === b[pre]) pre++;
+    let n = a.length, m = b.length;
+    while (n > pre && m > pre && a[n - 1] === b[m - 1]) { n--; m--; }
+    const A = a.slice(pre, n), B = b.slice(pre, m);
+    const N = A.length, M = B.length;
+    if (N === 0 && M === 0) return [];
+    const off = N + M + 1;
+    const v = new Int32Array(2 * off + 1);
+    const trace = [];  // v before each step d, for k in [-d-1, d+1]
+    let D = -1;
+    search:
+    for (let d = 0; d <= N + M; d++) {
+        if (d > limit) return undefined;
+        trace.push(v.slice(off - d - 1, off + d + 2));
+        for (let k = -d; k <= d; k += 2) {
+            let x = k === -d || (k !== d && v[off + k - 1] < v[off + k + 1])
+                ? v[off + k + 1] : v[off + k - 1] + 1;
+            let y = x - k;
+            while (x < N && y < M && A[x] === B[y]) { x++; y++; }
+            v[off + k] = x;
+            if (x >= N && y >= M) { D = d; break search; }
+        }
+    }
+    // Back from the end, one edit per step, each followed by a run of
+    // equal lines that ends the change it belongs to.
+    const changes = [];
+    let c;
+    let x = N, y = M;
+    for (let d = D; d > 0; d--) {
+        const t = trace[d];
+        const at = k => t[k + d + 1];
+        const k = x - y;
+        const down = k === -d || (k !== d && at(k - 1) < at(k + 1));
+        const pk = down ? k + 1 : k - 1;
+        const px = at(pk), py = px - pk;
+        const sx = down ? px : px + 1, sy = sx - k;
+        if (c && x > sx) { changes.push(c); c = undefined; }
+        if (!c) c = { aEnd: sx + pre, bEnd: sy + pre };
+        c.aStart = px + pre;
+        c.bStart = py + pre;
+        x = px;
+        y = py;
+    }
+    if (c) changes.push(c);
+    return changes.reverse();
+}
+
+// Where on the modified side each change can start: an insertion or a
+// deletion slides up or down while the line it would take in is the same as
+// the one it would give up, and not into a neighbour; a change of both sides
+// stays.
+function slide(changes, A, B) {
+    return changes.map((c, i) => {
+        const prev = changes[i - 1], next = changes[i + 1];
+        let lowest = c.bStart, highest = c.bStart;
+        if (c.aStart === c.aEnd || c.bStart === c.bEnd) {
+            const [s, len, lo, hi] = c.aStart === c.aEnd
+                ? [B, c.bEnd - c.bStart, prev ? prev.bEnd : 0, next ? next.bStart : B.length]
+                : [A, c.aEnd - c.aStart, prev ? prev.aEnd : 0, next ? next.aStart : A.length];
+            const start = c.aStart === c.aEnd ? c.bStart : c.aStart;
+            for (let p = start; p > lo && s[p - 1] === s[p - 1 + len]; p--) lowest--;
+            for (let p = start; p + len < hi && s[p] === s[p + len]; p++) highest++;
+        }
+        return { ...c, lowest, highest };
+    });
 }
 
 function show(r, keepHistory) {
@@ -683,6 +845,8 @@ function activate(context) {
         vscode.commands.registerCommand('review.menu', () => guarded(menu)),
         vscode.commands.registerCommand('review.nextFile', () => guarded(step, 1)),
         vscode.commands.registerCommand('review.previousFile', () => guarded(step, -1)),
+        vscode.commands.registerCommand('review.nextChange', () => guarded(stepChange, 1)),
+        vscode.commands.registerCommand('review.previousChange', () => guarded(stepChange, -1)),
         vscode.commands.registerCommand('review.refresh', () => guarded(refresh)),
         vscode.commands.registerCommand('review.back', () => guarded(back)),
         vscode.commands.registerCommand('review.toGitLens', () => guarded(toGitLens)),

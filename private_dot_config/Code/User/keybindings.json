@@ -724,21 +724,22 @@
     // previous/next file of the review, where the side in focus is read-only
     // and letters would type nothing: both sides of a committed range, the
     // left of a working-tree diff. ctrl+i/k and ctrl+shift+i/k do the same
-    // on any side, the editable one included. Hunks are the diff editor's own
-    // commands, files Review's. The cost: in a diff editor, ctrl+k no longer
-    // reaches Delete All Right.
+    // on any side, the editable one included. Hunks and files are Review's,
+    // which stop at the ends where the diff editor's own hunk steps wrap
+    // around. The cost: in a diff editor, ctrl+k no longer reaches Delete All
+    // Right.
     {
         "key": "ctrl+k g",
         "command": "review.menu"
     },
     {
         "key": "i",
-        "command": "workbench.action.compareEditor.previousChange",
+        "command": "review.previousChange",
         "when": "isInDiffEditor && editorTextFocus && editorReadonly"
     },
     {
         "key": "k",
-        "command": "workbench.action.compareEditor.nextChange",
+        "command": "review.nextChange",
         "when": "isInDiffEditor && editorTextFocus && editorReadonly"
     },
     {
@@ -753,12 +754,12 @@
     },
     {
         "key": "ctrl+i",
-        "command": "workbench.action.compareEditor.previousChange",
+        "command": "review.previousChange",
         "when": "isInDiffEditor && editorTextFocus"
     },
     {
         "key": "ctrl+k",
-        "command": "workbench.action.compareEditor.nextChange",
+        "command": "review.nextChange",
         "when": "isInDiffEditor && editorTextFocus"
     },
     {

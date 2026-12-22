@@ -444,20 +444,20 @@
     // left of a working-tree diff. ctrl+i/k and ctrl+shift+i/k do the same
     // on any side, the editable one included; karabiner delivers them as
     // ctrl+option+i/k and ctrl+option+shift+i/k, so that plain ctrl+k stays
-    // Delete All Right, kill line's key. Hunks are the diff editor's own
-    // commands, files Review's.
+    // Delete All Right, kill line's key. Hunks and files are Review's, which
+    // stop at the ends where the diff editor's own hunk steps wrap around.
     {
         "key": "cmd+k g",
         "command": "review.menu"
     },
     {
         "key": "i",
-        "command": "workbench.action.compareEditor.previousChange",
+        "command": "review.previousChange",
         "when": "isInDiffEditor && editorTextFocus && editorReadonly"
     },
     {
         "key": "k",
-        "command": "workbench.action.compareEditor.nextChange",
+        "command": "review.nextChange",
         "when": "isInDiffEditor && editorTextFocus && editorReadonly"
     },
     {
@@ -472,12 +472,12 @@
     },
     {
         "key": "ctrl+alt+i",
-        "command": "workbench.action.compareEditor.previousChange",
+        "command": "review.previousChange",
         "when": "isInDiffEditor && editorTextFocus"
     },
     {
         "key": "ctrl+alt+k",
-        "command": "workbench.action.compareEditor.nextChange",
+        "command": "review.nextChange",
         "when": "isInDiffEditor && editorTextFocus"
     },
     {

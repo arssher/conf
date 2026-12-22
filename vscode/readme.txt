@@ -183,14 +183,17 @@ editor:
   ctrl+i / ctrl+k   the same, on any side    the editable one too
   ctrl+shift+i / k
 
-Hunks are the diff editor's own compareEditor.previousChange and nextChange;
-files are Review's, which find the current one by its path, so they also work
-from a diff that Source Control or GitLens opened. On mac, karabiner delivers
-a physical ctrl + i/k and ctrl + shift + i/k to vscode and Cursor as ctrl +
-option + i/k and ctrl + option + shift + i/k, which the mac keybindings bind:
-plain ctrl+k is Delete All Right, the key karabiner's kill line sends for left
-cmd + g, and stays so. Its rule's description says why that ctrl+k is not
-caught too. On linux, ctrl+k chords stop in a diff editor.
+Hunk and file steps are both Review's, and stop at the ends. A hunk step is
+the diff editor's own compareEditor.previousChange or nextChange, which wraps
+around, so Review first diffs the two sides itself, only to see whether a
+change lies beyond the cursor; extension.js says how. Files are found by
+path, so both also work from a diff that Source Control or GitLens opened.
+On mac, karabiner delivers a physical ctrl + i/k and ctrl + shift + i/k to
+vscode and Cursor as ctrl + option + i/k and ctrl + option + shift + i/k,
+which the mac keybindings bind: plain ctrl+k is Delete All Right, the key
+karabiner's kill line sends for left cmd + g, and stays so. Its rule's
+description says why that ctrl+k is not caught too. On linux, ctrl+k chords
+stop in a diff editor.
 
 It runs where the repository is, extensionKind workspace: in the desktop app
 for a local window, in the server on the remote host for a remote one. So

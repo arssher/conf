@@ -34,6 +34,14 @@
         "title": "Review: Previous File"
       },
       {
+        "command": "review.nextChange",
+        "title": "Review: Next Change"
+      },
+      {
+        "command": "review.previousChange",
+        "title": "Review: Previous Change"
+      },
+      {
         "command": "review.refresh",
         "title": "Review: Refresh",
         "icon": "$(refresh)"
