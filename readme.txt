@@ -294,21 +294,23 @@ Agent instructions, Duet, one file for both:
 Claude Code and Codex skills:
 
   Claude Code takes a skill's directory name as well as its `name`, so each
-  has a short name to type and a long one shown in the menu:
+  has two: the directory the long one, easy to find here, and `name` the
+  short one to type, which the menu shows. Claude Code has no aliases
+  otherwise, and a symlinked second directory loads the skill only once:
 
-  private_dot_claude/skills/nc is /noclue: re-explain the previous message,
+  private_dot_claude/skills/noclue is /nc: re-explain the previous message,
   which I couldn't follow.
 
-  private_dot_claude/skills/xp is /explain: explain something I ask about,
+  private_dot_claude/skills/explain is /xp: explain something I ask about,
   new to me or a side topic, not necessarily from the conversation.
 
-  private_dot_claude/skills/ity is /i-trust-you: go ahead with what you
+  private_dot_claude/skills/i-trust-you is /ity: go ahead with what you
   think is right, deciding the open questions yourself. The model also
   takes it up when its archos, I or the agent that started it, says so in
   other words, and only then; and as an archos it may say so to the agents
   it started, granting no more than is its own to approve.
 
-  private_dot_claude/skills/rr is /reread: re-read the instruction files
+  private_dot_claude/skills/reread is /rr: re-read the instruction files
   and invoked skills the session loaded, after they may have changed. Not
   /rc, which is the built-in alias of /remote-control and would win. A
   session also hears of a changed instruction file or skill at its next
@@ -319,10 +321,11 @@ Claude Code and Codex skills:
   temporary file and an atomic rename, checked before and after.
 
   Codex gets the same files through symlinks in private_dot_codex/skills.
-  It goes by `name` alone, mentioned with a dollar: $noclue, $explain,
-  $i-trust-you, $reread, $safe-rename. Each skill's agents/openai.yaml,
-  where there is one, is Codex's twin of disable-model-invocation, and
-  Claude Code ignores it.
+  It goes by `name` alone, mentioned with a dollar: $nc, $xp, $ity, $rr,
+  $safe-rename. Each skill's agents/openai.yaml, where there is one, is
+  Codex's twin of disable-model-invocation, and Claude Code ignores it.
+  .chezmoiremove deletes the directories the skills had before, under
+  their short names.
 
 
 Claude Code and the macOS system proxy:

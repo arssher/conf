@@ -1,9 +1,10 @@
 ---
-# The directory, rr, is the short name and `name` the long one: Claude Code
-# takes both, /rr and /reread. Not /rc, which is Remote Control's. Codex goes
-# by `name` alone, $reread, and reads agents/openai.yaml beside this file.
-name: reread
-description: Re-read the instruction files and skills this session loaded, which may have changed since, and follow their current text. Started by hand -- /reread or /rr in Claude Code, $reread in Codex.
+# The directory, reread, is the long name and `name` the short one, which the
+# menu shows: Claude Code takes both, /reread and /rr. Not /rc, which is
+# Remote Control's. Codex goes by `name` alone, $rr, and reads
+# agents/openai.yaml beside this file.
+name: rr
+description: Re-read the instruction files and skills this session loaded, which may have changed since, and follow their current text. Started by hand -- /rr or /reread in Claude Code, $rr in Codex.
 disable-model-invocation: true
 ---
 

@@ -1,9 +1,9 @@
 ---
-# The directory, ity, is the short name and `name` the long one: Claude Code
-# takes both, /ity and /i-trust-you. Codex goes by `name` alone,
-# $i-trust-you.
-name: i-trust-you
-description: Go ahead with what you think is right, deciding the open questions yourself. Use when your archos says so -- /ity, $i-trust-you, or words like "I trust you", "your call" -- never on your own initiative; as an archos, say it to your reports.
+# The directory, i-trust-you, is the long name and `name` the short one,
+# which the menu shows: Claude Code takes both, /i-trust-you and /ity. Codex
+# goes by `name` alone, $ity.
+name: ity
+description: Go ahead with what you think is right, deciding the open questions yourself. Use when your archos says so -- /ity, $ity, or words like "I trust you", "your call" -- never on your own initiative; as an archos, say it to your reports.
 argument-hint: "[hints or limits]"
 ---
 

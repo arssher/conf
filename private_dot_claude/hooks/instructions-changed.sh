@@ -22,9 +22,9 @@
 # contents decide, so a sync that rewrites files unchanged, bumping their
 # mtimes, is not news.
 #
-# The files are those of the reread skill (skills/rr): managed, user and user
-# rules, and the project's, from its directory up to /; and the skills, the
-# user's and each such directory's .claude/skills. A skill note lists any
+# The files are those of the reread skill (skills/reread): managed, user and
+# user rules, and the project's, from its directory up to /; and the skills,
+# the user's and each such directory's .claude/skills. A skill note lists any
 # changed skill: the session knows which it has invoked, the hook does not.
 # Unwatched: a nested CLAUDE.md loaded later, an @import, an added directory's
 # files, plugins' skills; and a skill changed before a resume or a
