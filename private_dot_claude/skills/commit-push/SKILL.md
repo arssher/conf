@@ -9,4 +9,5 @@ description: Commit what we've done and push it. Use when I ask -- /cp, $cp, or 
 # Commit and push
 
 Thank you! Commit what this work changed, with a message in the repo's
-style, and push it.
+style, and push it. Where a repo's instructions say how commits go there --
+staged and handed over to me, say -- go that way.
