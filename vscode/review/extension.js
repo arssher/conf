@@ -76,16 +76,25 @@ const INDEX = { type: 'index' };
 const WORKTREE = { type: 'worktree' };
 
 // The closest ancestor: of the merge bases of HEAD with the other branches
-// -- local ones, their upstreams and origin's default branch -- the one with
-// the fewest commits between it and HEAD, counted along HEAD's first
-// parents, the branch's own line of work. So a branch stacked on another
-// starts where that one ends, and one with main merged in starts at the
-// merge, as a pull request's diff would. That count stops at the merge,
-// though: every merge base on main's side of it, from where the branch
-// forked to the commit merged in, is as many first parents back. Of those
-// the newest is the one, which has the fewest commits between it and HEAD
-// in all. The current branch and its own upstream are left out, and so is
-// any branch that contains HEAD.
+// -- local ones that track a remote, their upstreams and origin's default
+// branch -- the one with the fewest commits between it and HEAD, counted
+// along HEAD's first parents, the branch's own line of work. So a branch
+// stacked on another starts where that one ends, and one with main merged in
+// starts at the merge, as a pull request's diff would. That count stops at
+// the merge, though: every merge base on main's side of it, from where the
+// branch forked to the commit merged in, is as many first parents back. Of
+// those the newest is the one, which has the fewest commits between it and
+// HEAD in all. The current branch and its own upstream are left out, and so
+// is any branch that contains HEAD.
+//
+// A local branch that tracks nothing is taken for scratch, not a base: one
+// started from this branch's own history -- a bookmark at an older head, a
+// side commit -- looks to git just like a stacked branch's parent, only
+// nearer, so it beats every real base. Worktrees share their branches, so
+// another worktree's scratch turns up here too. Such branches count only
+// when no other one gives a merge base, as in a repository without a remote;
+// so a parent not yet pushed, with no upstream set, loses to main, and the r
+// choice reaches it.
 async function forkPoint(root) {
     const head = await sha(root, 'HEAD');
     const current = (await git(root, ['symbolic-ref', '--short', '-q', 'HEAD'])
@@ -97,19 +106,31 @@ async function forkPoint(root) {
         if (up) own.add(up);
     }
     const names = new Set();
+    const scratch = new Set();
     const refs = await git(root, ['for-each-ref', '--no-contains', 'HEAD',
         '--format=%(refname:short)%09%(upstream:short)', 'refs/heads']);
     for (const line of refs.split('\n')) {
-        for (const name of line.split('\t')) if (name) names.add(name);
+        const [name, up] = line.split('\t');
+        if (name && up) names.add(name).add(up);
+        else if (name) scratch.add(name);
     }
     const def = (await git(root, ['symbolic-ref', '--short', '-q', 'refs/remotes/origin/HEAD'])
         .catch(() => '')).trim();
     if (def) names.add(def);
-    for (const name of own) names.delete(name);
-    for (const name of [...names]) {
-        if (name.endsWith(`/${current}`)) names.delete(name);
+    for (const set of [names, scratch]) {
+        for (const name of [...set]) {
+            if (own.has(name) || name.endsWith(`/${current}`)) set.delete(name);
+        }
     }
 
+    const best = await closest(root, head, names, def) ?? await closest(root, head, scratch, def);
+    if (!best) throw new Error('no other branch to measure this one from');
+    return best;
+}
+
+// Of the branches named, the one forkPoint above wants, or undefined if none
+// gives a merge base short of HEAD.
+async function closest(root, head, names, def) {
     const measured = await Promise.all([...names].map(async name => {
         try {
             const base = (await git(root, ['merge-base', head, name])).trim();
@@ -125,10 +146,8 @@ async function forkPoint(root) {
     // On a tie, the branch that ends right there names it best: a branch
     // with main merged in shares main's merge base, but main is the one.
     // Failing that, origin's default branch does, which has moved on.
-    const best = measured.filter(Boolean).sort((a, b) => a.n - b.n || a.total - b.total
+    return measured.filter(Boolean).sort((a, b) => a.n - b.n || a.total - b.total
         || a.atTip - b.atTip || (b.name === def) - (a.name === def))[0];
-    if (!best) throw new Error('no other branch to measure this one from');
-    return best;
 }
 
 async function parent(root, rev) {

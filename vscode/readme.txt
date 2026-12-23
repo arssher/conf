@@ -153,12 +153,16 @@ picks, without Enter:
      one, against the working tree
 
 The closest ancestor: of the merge bases of HEAD with the other local
-branches, their upstreams and origin's default branch, the one fewest commits
-back along HEAD's first parents, the branch's own line of work. A branch
-stacked on another starts where that one ends; one with main merged in starts
-at the merge, as a pull request's diff does. Merge bases on main's side of the
-merge are all as many first parents back, so of them the newest wins, the one
-fewest commits back in all. extension.js has the rest.
+branches that track a remote, their upstreams and origin's default branch, the
+one fewest commits back along HEAD's first parents, the branch's own line of
+work. A branch stacked on another starts where that one ends; one with main
+merged in starts at the merge, as a pull request's diff does. Merge bases on
+main's side of the merge are all as many first parents back, so of them the
+newest wins, the one fewest commits back in all. A local branch that tracks
+nothing counts only when none of those gives a merge base, as without a
+remote: it may be scratch started from this branch's own history, another
+worktree's too, which git can't tell from a stacked branch's parent.
+extension.js has the rest.
 
 The Review view, in the Source Control sidebar, then lists the commits and
 the files changed, expanded, and the first file opens at once, at its first
