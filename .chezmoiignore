@@ -123,10 +123,13 @@ etc/**
 # app, so its config would only sit unread in ~/.config there. Ghostty used to
 # be here too; it runs on both now, its config templated for the font size.
 # annotate_clipboard.sh is the one file taken out of ~/.bash_scripts/bin, which
-# is otherwise shared: it is osascript and Preview from end to end.
+# is otherwise shared: it is osascript and Preview from end to end. Hammerspoon
+# is a mac app too.
 {{ if ne .chezmoi.os "darwin" }}
 .config/karabiner
 .config/karabiner/**
+.hammerspoon
+.hammerspoon/**
 Library
 Library/**
 .bash_scripts/bin/annotate_clipboard.sh

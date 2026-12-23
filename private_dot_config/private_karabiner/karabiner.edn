@@ -217,17 +217,18 @@
   ;; karabiner matches the physical key by HID usage, below any layout, and
   ;; emits one with no character in any layout to get wrong.
   ;;
-  ;; HALF OF IT. The other half is System Settings binding "Move focus to next
-  ;; window" to cmd+F19, which bootstrap_mac.sh carries. Neither half says
-  ;; anything when the other is missing. Set it by pressing cmd + ` into the
-  ;; recorder -- this rule translates on the way in, and F19 cannot be typed.
+  ;; HALF OF IT. The other half is Hammerspoon, whose ~/.hammerspoon/init.lua
+  ;; binds cmd+F19 to the app's previous window and cmd+shift+F19 to a picker
+  ;; of its windows. macOS's own "Move focus to next window" must stay off,
+  ;; as bootstrap_mac.sh leaves it, or it takes cmd+F19 first. Neither half
+  ;; says anything when the other is missing: without Hammerspoon running,
+  ;; cmd + ` does nothing at all.
   ;;
   ;; No goku letter for karabiner's plain command, which matches either key,
   ;; so the long form again -- the same gap as plain shift above. Either key
-  ;; on purpose: the system hotkey leaves ` entirely, so right cmd + ` would
-  ;; otherwise be dead rather than native. Shift reverses the cycle, which is
-  ;; the system's doing, not this rule's.
-  {:des "cmd + ` cycles windows within an app, by way of a phantom F19"
+  ;; on purpose: nothing else answers cmd + ` now that the system's hotkey is
+  ;; off, so right cmd + ` left unmapped would be dead rather than native.
+  {:des "cmd + ` switches windows within an app, by way of a phantom F19"
    :rules [[{:key :grave_accent_and_tilde :modi {:mandatory [:command :shift]}} :!CSf19]
            [{:key :grave_accent_and_tilde :modi {:mandatory [:command]}} :!Cf19]]}
 

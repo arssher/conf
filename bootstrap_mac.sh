@@ -99,19 +99,23 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 '
     </dict>
   </dict>'
 
-# Cycle windows within an app on cmd+F19 rather than the stock cmd+` -- 27 is
-# "Move focus to next window". The karabiner rule that makes this reachable is
-# in private_dot_config/private_karabiner/, and says at length why: cmd+` is
-# matched against a character that a non-latin layout does not produce, so it
-# dies the moment the layout is russian. Neither half works alone. Without the
-# karabiner rule there is no way to press this at all, since no keyboard here
-# has an F19; without this line the rule sends a key nothing listens for.
+# Turn off macOS's "Move focus to next window", symbolic hotkey 27, so that
+# Hammerspoon gets cmd+F19: the system takes its own hotkeys first. The
+# karabiner rule in private_dot_config/private_karabiner/ turns the physical
+# cmd+` into cmd+F19, and says at length why -- cmd+` is matched against a
+# character that a non-latin layout does not produce, so it dies the moment
+# the layout is russian. ~/.hammerspoon/init.lua binds cmd+F19 to the app's
+# previous window and cmd+shift+F19 to a picker of its windows; it says why
+# that beats the fixed cycle this hotkey gave. With Hammerspoon not running,
+# cmd+` does nothing.
 #
-# The parameters say why F19 and not some other key. 65535 is "no character"
-# -- an F-key produces none, so the character half of the match cannot be
-# wrong in any layout, which is the entire fix. 80 is F19's key code, and
-# 9437184 is command (1048576) plus the function bit (8388608), which macOS
-# sets because the key code is an F-key rather than because anything is held.
+# Off rather than deleted, and the binding kept: setting enabled back to true
+# restores the system cycle on cmd+`, with nothing else to touch -- quit
+# Hammerspoon first. The parameters are why F19 rather than another key.
+# 65535 is "no character": an F-key produces none, so the character half of
+# the match cannot be wrong in any layout. 80 is F19's key code, and 9437184
+# is command (1048576) plus the function bit (8388608), which macOS sets
+# because the key code is an F-key rather than because anything is held.
 #
 # 27 was identified, not looked up: the id-to-label table is compiled into the
 # window server and the shipped defaults in /System/Library/Templates carry
@@ -121,11 +125,14 @@ defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 60 '
 # rather than trying to type cmd+F19, because the karabiner rule translates on
 # the way in and the key cannot be typed otherwise.
 #
-# Reverse cycling on cmd+shift+F19 needs no entry of its own; macOS reverses
-# this hotkey under shift by itself. Same caching caveat as 60 above.
+# Hammerspoon's hs.hotkey.systemAssigned({"cmd"}, "f19") reported it
+# disabled right after the write, no log out. If cmd+` still cycles windows
+# the old way, the caching caveat of 60 above has bitten: log out and back
+# in. The activateSettings -u often suggested for reloading this domain
+# crashes on macOS 27.
 defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 27 '
   <dict>
-    <key>enabled</key><true/>
+    <key>enabled</key><false/>
     <key>value</key><dict>
       <key>type</key><string>standard</string>
       <key>parameters</key>
@@ -369,6 +376,16 @@ brew install --cask emacs-plus-app
 # into its verbose json, optional.
 brew install --cask karabiner-elements
 # brew install yqrashawn/goku/goku
+
+# Hammerspoon, for window switching within an app: cmd+` to the previous
+# window, cmd+shift+` to a picker. ~/.hammerspoon/init.lua is the config, and
+# starts Hammerspoon at login itself. It needs the Accessibility grant, by
+# hand: System Settings -> Privacy & Security -> Accessibility -> Hammerspoon.
+# The cask also links the `hs` command line tool into $BREW/bin, which talks
+# to the running app through hs.ipc, loaded by init.lua; `hs -c 'hs.reload()'`
+# reloads the config. It declares auto_updates, so the app updates itself.
+brew install --cask hammerspoon
+open -a Hammerspoon
 
 # basics
 brew install vim git rsync curl wget htop jq

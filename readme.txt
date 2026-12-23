@@ -216,6 +216,32 @@ Shortcuts:
   Left cmd + b is vscode's quick open that way, and right cmd + b still
   toggles its sidebar.
 
+
+Window switching on mac, Hammerspoon:
+
+  cmd+` goes to the frontmost app's previous window, most recently used
+  first, so pressing it again comes back; cmd+shift+` opens a picker of that
+  app's windows in the same order, filtered by title as you type, with the
+  previous window on top for Enter. macOS's own cmd+` cycles in a fixed order
+  instead and has nothing for "the last one".
+
+  Three pieces, none of which complains when another is missing:
+    karabiner    turns the physical cmd+` into cmd+F19, which survives a
+                 russian layout; its rule says why
+    bootstrap    turns off macOS's "Move focus to next window", symbolic
+                 hotkey 27, which would take cmd+F19 first
+    Hammerspoon  ~/.hammerspoon/init.lua, from dot_hammerspoon/, binds
+                 cmd+F19 and cmd+shift+F19, and starts itself at login
+
+  Hammerspoon needs the Accessibility grant, given by hand once per machine;
+  without it, or with it not running, cmd+` does nothing at all. The config
+  reloads itself when chezmoi apply rewrites it. init.lua has the choices:
+  why recency is tracked by hand, which windows count, what minimized ones
+  do. The `hs` command line tool, linked by the cask, runs Lua in the live
+  instance -- `hs -c 'hs.reload()'` -- and Hammerspoon's console shows its
+  log. Linux has no counterpart; .chezmoiignore keeps the config off it.
+
+
 Codex config:
 
   private_dot_codex/modify_private_config.toml manages a few settings inside
