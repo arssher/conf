@@ -154,6 +154,39 @@ For `jit-lock-after-change-extend-region-functions'."
   (add-hook 'jit-lock-after-change-extend-region-functions
             #'ars-markdown-ts-extend-to-paragraph nil t))
 
+;; markdown-ts-view-mode hides markup but keeps the file's line breaks, so a
+;; paragraph wrapped by its raw length reads ragged once its links' URLs are
+;; hidden.  Markdown reads a line break inside a paragraph as a space; this
+;; shows each such break as one, and visual-line-mode, on everywhere
+;; (visual.el), then wraps the paragraph at the window's edge.  Display only,
+;; an overlay per break.  Hard breaks -- a trailing backslash or two spaces --
+;; keep their lines, as do paragraphs in block quotes, whose lines open with >.
+(declare-function treesit-parent-until "treesit")
+
+(defun ars-markdown-ts-join-soft-breaks ()
+  "Show soft line breaks inside paragraphs as spaces.
+For `markdown-ts-view-mode-hook'."
+  (remove-overlays (point-min) (point-max) 'ars-soft-break t)
+  (save-excursion
+    (dolist (node (treesit-query-capture 'markdown '((paragraph) @p) nil nil t))
+      (unless (treesit-parent-until node "\\`block_quote\\'")
+        (let ((end (treesit-node-end node)))
+          (goto-char (treesit-node-start node))
+          (while (re-search-forward "\n[ \t]*" end t)
+            (let ((beg (match-beginning 0)))
+              (unless (or (>= (match-end 0) end)
+                          (eq (char-before beg) ?\\)
+                          (string-suffix-p
+                           "  " (buffer-substring (max (point-min) (- beg 2)) beg)))
+                (let ((ov (make-overlay beg (match-end 0))))
+                  (overlay-put ov 'ars-soft-break t)
+                  (overlay-put ov 'evaporate t)
+                  (overlay-put ov 'display " ")))))))))
+  (add-hook 'change-major-mode-hook
+            (lambda ()
+              (remove-overlays (point-min) (point-max) 'ars-soft-break t))
+            nil t))
+
 ;; A bare URL in the text, one written without link syntax, opened a mail
 ;; to it rather than the page: markdown-ts--fontify-bare-uri meant to give the
 ;; mailto: prefix to bare email addresses alone, but tests the match's buffer

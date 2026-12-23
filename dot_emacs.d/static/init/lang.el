@@ -243,7 +243,10 @@
   ;; Edits recolour their whole paragraph, so a heading the edit undid does
   ;; not stay bold; ars-markdown.el has the case. The editing mode only: the
   ;; view is read-only.
-  (add-hook 'markdown-ts-mode-hook #'ars-markdown-ts-setup-refontify))
+  (add-hook 'markdown-ts-mode-hook #'ars-markdown-ts-setup-refontify)
+  ;; The view shows a paragraph's soft line breaks as spaces, so it wraps at
+  ;; the window, not where the raw text was wrapped; ars-markdown.el has why.
+  (add-hook 'markdown-ts-view-mode-hook #'ars-markdown-ts-join-soft-breaks))
 
 ;; Markdown 1pt smaller than everything else, in all three of its modes: the
 ;; two ts ones above and markdown-mode, which a machine without the grammars
