@@ -345,9 +345,9 @@ Claude Code and Codex skills:
 
   private_dot_claude/skills/green-light is /gl: the green light on a PR,
   driven to the end without asking -- my review submitted on someone
-  else's, ours merged -- with the comments, rebases and labels on the way.
-  The model takes it up when its archos, I or the agent that started it,
-  says so in other words, and only then.
+  else's, ours merged -- with the comments, rebases, labels and CI reruns
+  on the way. The model takes it up when its archos, I or the agent that
+  started it, says so in other words, and only then.
 
   private_dot_claude/skills/commit-push is /cp: commit the work and push
   it.

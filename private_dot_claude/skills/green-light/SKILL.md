@@ -18,6 +18,7 @@ way the repo merges.
 On the way, these need no further yes from me:
 
 - rebasing it;
+- starting its CI checks and re-running failed ones;
 - comments, inline and in the main thread: replies to reviewers, and the
   text for the author;
 - edits to its description;
