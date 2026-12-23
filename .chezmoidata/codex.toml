@@ -95,6 +95,19 @@
 # Ensured rather than set, as in claude.toml: other programs add their own
 # hooks to the same lists in this file, and setting a list would drop theirs on
 # every apply.
+#
+# instructions-changed.py tells a running session, at the next prompt, that
+# its instruction files or skills changed since it loaded them -- those Codex
+# does not reread by itself; SessionStart takes the snapshot.  The script says
+# which and why.
+#
+# Codex runs a hook from this file only once trusted, by the hash of its entry
+# at its place in the list: the TUI asks at startup, and /hooks shows and
+# trusts them.  Editing an entry, or moving it, asks again.
 SessionStart = [
   { hooks = [ { type = "command", command = "python3 -I ~/.codex/hooks/claude-local-md.py", timeout = 10 } ] },
+  { hooks = [ { type = "command", command = "python3 -I ~/.codex/hooks/instructions-changed.py start", timeout = 10 } ] },
+]
+UserPromptSubmit = [
+  { hooks = [ { type = "command", command = "python3 -I ~/.codex/hooks/instructions-changed.py prompt", timeout = 10 } ] },
 ]

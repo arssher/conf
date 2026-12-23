@@ -235,7 +235,14 @@ Codex config:
   entries, appended to lists that others add to as well, such as
   hooks.SessionStart, unless an equal entry is already there. That list
   carries hooks/claude-local-md.py, which hands a session the CLAUDE.local.md
-  files Claude Code would load and Codex never reads itself.
+  files Claude Code would load and Codex never reads itself; it and
+  hooks.UserPromptSubmit carry hooks/instructions-changed.py, which tells a
+  running session that its instruction files or skills changed on disk.
+
+  Codex runs none of these until they are trusted: the TUI asks at startup,
+  and /hooks shows and trusts them. Trust goes by an entry's place in its
+  list as well as its text, so an edit, or another tool moving its own
+  entries, asks again.
 
   A machine can add settings and ensure entries of its own in
   ~/.config/chezmoi/codex.local.toml, shaped as codex.toml, which the merge
@@ -323,7 +330,8 @@ Claude Code and Codex skills:
   and invoked skills the session loaded, after they may have changed. Not
   /rc, which is the built-in alias of /remote-control and would win. A
   session also hears of a changed instruction file or skill at its next
-  prompt, from private_dot_claude/hooks/instructions-changed.sh.
+  prompt, from private_dot_claude/hooks/instructions-changed.sh, and a Codex
+  one from private_dot_codex/hooks/instructions-changed.py.
 
   private_dot_claude/skills/safe-rename is one the model picks up by
   itself: edit a file other sessions may edit at the same moment through a
