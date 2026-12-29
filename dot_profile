@@ -47,7 +47,10 @@
 #                                      clean on X11 -- gnome-session imports
 #                                      the Xsession environment into it, see
 #                                      above. ~/.config/environment.d/ is the
-#                                      route that is meant to feed it.
+#                                      route that is meant to feed it. And it
+#                                      can outlive a logout, carrying that
+#                                      environment into the next login; see
+#                                      the unset below.
 #
 # Note it sources ~/.bashrc itself, below, so a login bash ends up running both.
 #
@@ -63,6 +66,14 @@
 # only route to any of it. In bash it is also a no-op repeat of what .bashrc
 # does below: .sh_env guards itself with an exported SH_ENV_LOADED, so the
 # second read does nothing.
+#
+# A login builds the environment afresh, so the guard is cleared first: it can
+# arrive stale. systemd --user, holding the previous session's environment,
+# survives a quick logout and login, and gdm-x-session hands its environment
+# to the new Xsession -- SH_ENV_LOADED included. /etc/profile has reset PATH
+# by then, so .sh_env, seeing the flag, left the session with the bare system
+# PATH: no ~/.local/bin, ~/.bash_scripts/bin, toolchains or kimi.
+unset SH_ENV_LOADED
 if [ -f "$HOME/.sh_env" ]; then
     . "$HOME/.sh_env"
 fi

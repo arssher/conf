@@ -87,7 +87,10 @@ Shell startup files:
   .sh_env must therefore stay POSIX and silent -- dash reads it, and output
   from it corrupts scp and rsync. It guards itself with an exported
   SH_ENV_LOADED so the environment loads once per session tree, not once per
-  nested shell. To re-read it after an edit, run source_env: a function defined
+  nested shell. .profile clears that guard first, since a login can inherit it
+  stale from the previous session; .profile has how. Changes to .sh_env reach
+  new terminals only after the next login. To re-read it after an edit, run
+  source_env: a function defined
   there, so both shells have it, which clears that guard and GLOBAL_VARS_LOADED
   and sources both files.
 
