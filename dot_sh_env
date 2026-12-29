@@ -197,11 +197,16 @@ done
 unset d
 
 # Appended, not prepended: these are my own scripts and none of them should
-# shadow a system command of the same name.
-case ":${PATH}:" in
-    *":$HOME/.bash_scripts/bin:"*) ;;
-    *) PATH="$PATH:$HOME/.bash_scripts/bin" ;;
-esac
+# shadow a system command of the same name. private-bin is the stash's, linked
+# in by restore_private.sh, for scripts too personal for this repo.
+for d in "$HOME/.bash_scripts/bin" "$HOME/.bash_scripts/private-bin"; do
+    [ -d "$d" ] || continue
+    case ":${PATH}:" in
+        *":$d:"*) ;;
+        *) PATH="$PATH:$d" ;;
+    esac
+done
+unset d
 
 export PATH
 

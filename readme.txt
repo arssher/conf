@@ -406,6 +406,9 @@ Ubuntu Mono derivative Math:
 Content kept outside this repo:
 
   A separate private directory holds what does not belong in git here.
+  restore_private.sh there installs it, one file per line; among them
+  ~/.bash_scripts/private-bin, a linked directory for private scripts, which
+  .sh_env puts on PATH after ~/.bash_scripts/bin.
 
   Machine-local files: what one machine needs and no other should get goes in
   a file this repo reads if it exists but never manages, so that something

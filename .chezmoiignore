@@ -89,6 +89,12 @@ fonts
 .claude/rules/about-me.md
 .codex/about-me.md
 
+# Private scripts, the same way: a directory in the stash that
+# restore_private.sh links here, put on PATH by .sh_env. Ignored so that a
+# `chezmoi add ~/.bash_scripts` cannot publish them.
+.bash_scripts/private-bin
+.bash_scripts/private-bin/**
+
 # Stashes kept outside this repo. They are gitignored, but chezmoi reads the
 # filesystem rather than git, so without these lines `chezmoi apply` copies them
 # into ~/private/ and ~/etc/, where nothing reads them.
