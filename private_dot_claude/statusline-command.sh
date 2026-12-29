@@ -14,8 +14,7 @@
 # Wiring — "statusLine" in ~/.claude/settings.json:
 #   { "type": "command", "command": "bash ~/.claude/statusline-command.sh" }
 # Kimi Code's ~/.kimi-code/statusline.sh renders through this too, its payload
-# reshaped into the fields read below; Kimi sends no quota, so curr_s and
-# curr_w drop out of its line.
+# reshaped into the fields read below, plus the monthly quota Kimi's plans have.
 #
 # Claude Code runs this on every render and pipes a JSON payload on stdin.
 # Read stdin exactly once: it is a stream, not a file, so a second `cat`
@@ -57,6 +56,8 @@ size=$(jq -r '.context_window.context_window_size // empty' <<<"$input")
 # Both carry a sibling .resets_at (unix seconds) if a countdown is ever wanted.
 sess_pct=$(jq -r '.rate_limits.five_hour.used_percentage // empty' <<<"$input")
 week_pct=$(jq -r '.rate_limits.seven_day.used_percentage // empty' <<<"$input")
+# Not Claude Code's: only the Kimi script sends a monthly window.
+month_pct=$(jq -r '.rate_limits.month.used_percentage // empty' <<<"$input")
 
 # --- chroot marker ------------------------------------------------------
 # Debian convention: if the system is a chroot, /etc/debian_chroot holds its
@@ -107,10 +108,11 @@ if [ -n "$size" ] && [ "$size" != "null" ]; then
   ctx="${esc}[90m ${short}${esc}[0m"
 fi
 
-# Three percentages, comma-separated inside one set of parentheses:
+# Up to four percentages, comma-separated inside one set of parentheses:
 #   ww     = context window in use
 #   curr_s = 5-hour ("current session") quota
 #   curr_w = 7-day ("current week") quota
+#   curr_m = monthly quota, Kimi's only
 # Each is appended only when the payload supplied it, so a build that sends
 # no rate limits still renders "465.2k tokens (49% ww)" and one that sends
 # nothing at all renders a bare "465.2k tokens" — never "(%)" or ", ".
@@ -122,6 +124,7 @@ add_pct() {
 add_pct "$pct" ww
 add_pct "$sess_pct" curr_s
 add_pct "$week_pct" curr_w
+add_pct "$month_pct" curr_m
 
 usage="$tok tokens${parts:+ ($parts)}"
 
