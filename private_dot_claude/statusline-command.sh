@@ -13,6 +13,9 @@
 #
 # Wiring — "statusLine" in ~/.claude/settings.json:
 #   { "type": "command", "command": "bash ~/.claude/statusline-command.sh" }
+# Kimi Code's ~/.kimi-code/statusline.sh renders through this too, its payload
+# reshaped into the fields read below; Kimi sends no quota, so curr_s and
+# curr_w drop out of its line.
 #
 # Claude Code runs this on every render and pipes a JSON payload on stdin.
 # Read stdin exactly once: it is a stream, not a file, so a second `cat`
@@ -89,14 +92,17 @@ fi
 # older build (or a stub payload) shows "465.2k tokens" rather than "(%)".
 # Abbreviate the window size: 1000000 -> "1m", 200000 -> "200k". %g drops
 # trailing zeros, so 1500000 renders as "1.5m" rather than "1.500000m".
+# A size that is an exact multiple of 1024 is in binary units instead, as
+# Kimi's are: 1048576 -> "1m", 262144 -> "256k", as Kimi itself labels them.
 # Built as its own string (with a literal ESC byte) so it can be left out
 # entirely when the payload carries no size, instead of printing a stray dot.
 ctx=""
 if [ -n "$size" ] && [ "$size" != "null" ]; then
   esc=$(printf '\033')
   short=$(awk -v s="$size" 'BEGIN{
-    if (s >= 1000000) printf "%gm", s/1000000;
-    else if (s >= 1000) printf "%gk", s/1000;
+    if (s % 1024 == 0) { m = 1048576; k = 1024 } else { m = 1000000; k = 1000 }
+    if (s >= m) printf "%gm", s/m;
+    else if (s >= k) printf "%gk", s/k;
     else printf "%d", s }')
   ctx="${esc}[90m ${short}${esc}[0m"
 fi

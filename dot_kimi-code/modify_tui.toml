@@ -1,0 +1,24 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* ~/.kimi-code/tui.toml is Kimi Code's terminal UI preferences, and Kimi
+       rewrites the whole file itself on /config, /theme and /editor.  So, as
+       for ~/.codex/config.toml, a modify-template: it sets the keys below in
+       whatever the live file holds and leaves the rest alone.  Only one key
+       so far, hence inline rather than in a .chezmoidata file.
+
+       It rewrites nothing unless a managed key has drifted, comparing values
+       through toToml.  When it does rewrite, the file comes out as plain
+       TOML, without the commented-out defaults Kimi writes into it; Kimi puts
+       those back the next time it saves.  An absent file -- a fresh machine
+       -- parses as empty, and Kimi fills in its defaults around the key on
+       first run.  Kimi reads the file at startup, or on /reload-tui. */ -}}
+{{- $settings := dict "status_line.command" "bash ~/.kimi-code/statusline.sh" -}}
+{{- $config := fromToml .chezmoi.stdin -}}
+{{- $live := fromToml .chezmoi.stdin -}}
+{{- range $path, $value := $settings -}}
+{{-   $config = setValueAtPath $path $value $config -}}
+{{- end -}}
+{{- if eq (toToml $config) (toToml $live) -}}
+{{- .chezmoi.stdin -}}
+{{- else -}}
+{{- toToml $config -}}
+{{- end -}}
