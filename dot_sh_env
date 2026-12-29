@@ -229,6 +229,17 @@ if [ -f "$HOME/.deno/env" ]; then
     . "$HOME/.deno/env"
 fi
 
+# Kimi Code, whose installer appends the same kind of line to ~/.zshrc. Appended
+# here rather than prepended: the directory also holds the rg and fd Kimi
+# bundles, which should not shadow a system copy, and Kimi runs its own by full
+# path anyway.
+if [ -d "$HOME/.kimi-code/bin" ]; then
+    case ":${PATH}:" in
+        *":$HOME/.kimi-code/bin:"*) ;;
+        *) PATH="$PATH:$HOME/.kimi-code/bin"; export PATH ;;
+    esac
+fi
+
 # ------------------------------------------------------------
 # Plain environment
 
