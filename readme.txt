@@ -435,7 +435,7 @@ Add yourself to sudoers:
 su -
 usermod -aG sudo ars
 groups ars
-(reboot or relogin)
+(reboot to take into effect)
 
 sudo apt-get update
 sudo apt-get install git vim terminator rsync
