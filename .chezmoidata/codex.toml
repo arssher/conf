@@ -88,10 +88,10 @@
 # reviewer actually stops what it should let through.
 "approvals_reviewer" = "auto_review"
 
-# The newest Sol.  A pinned slug, as Codex has no alias that moves with
-# releases the way Claude Code's "opus" does, so bump it when a new Sol lands;
-# ~/.codex/models_cache.json is the list Codex last fetched, newest first.
-"model" = "gpt-6.2-sol"
+# A pinned slug, as Codex has no alias that moves with releases the way Claude
+# Code's "opus" does, so bump it by hand; ~/.codex/models_cache.json is the
+# list Codex last fetched, newest first.
+"model" = "gpt-6.3-astra"
 
 [codex.ensure.hooks]
 
