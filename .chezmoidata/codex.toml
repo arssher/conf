@@ -38,6 +38,12 @@
 # reads it at startup; a running one keeps the old setting.
 "features.respect_system_proxy" = true
 
+# Memories: Codex distils idle chats into notes under ~/.codex and feeds them
+# to later sessions. Generation runs in the background on this account's
+# quota, skipped below 25% of the rate limit left. The notes stay on this
+# machine; .chezmoiignore keeps them out of this public repo.
+"features.memories" = true
+
 # Hide the Computer Use picture-in-picture preview, and Mini -- the floating
 # pet.  Both have UI toggles (the chat's ... menu > Computer Use > Picture in
 # Picture > Hide, and the profile menu's Hide Pet).  pet-visibility takes only

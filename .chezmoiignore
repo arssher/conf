@@ -89,6 +89,11 @@ fonts
 .claude/rules/about-me.md
 .codex/about-me.md
 
+# Codex memories (features.memories, .chezmoidata/codex.toml): notes about me
+# distilled from past chats, and the database behind them. Never published.
+.codex/memories*
+.codex/memories*/**
+
 # Private scripts, the same way: a directory in the stash that
 # restore_private.sh links here, put on PATH by .sh_env. Ignored so that a
 # `chezmoi add ~/.bash_scripts` cannot publish them.
