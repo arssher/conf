@@ -240,6 +240,7 @@
   {:des "app launchers on right option"
    :rules [[:!Ef "/usr/bin/open -b org.mozilla.firefox"]
            [:!Ec "/usr/bin/open -b com.google.Chrome"]
+           [:!Ea "/usr/bin/open -b com.anthropic.claudefordesktop"]
            [:!Ev "/usr/bin/open -b com.microsoft.VSCode"]
            [:!Eg "/usr/bin/open -b com.mitchellh.ghostty"]
            [:!Et "/usr/bin/open -b com.tdesktop.Telegram"]
