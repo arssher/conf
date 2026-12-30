@@ -22,6 +22,9 @@
 # environment.d. Fields are tab-separated; a single quote anywhere is refused,
 # as it would need escaping into a GVariant string.
 #
+# The letters are the mac's right-option launchers (karabiner.base.json), so
+# one habit serves both: c Chrome, a Claude, for Anthropic, r Emacs.
+#
 # The stash's restore_de.sh loads a whole dconf dump, this list with it, and
 # an older dump would undo the table. Run it before chezmoi apply, or force
 # this to run again afterwards with:
@@ -54,11 +57,11 @@ while IFS=$'\t' read -r key cmd; do
     i=$((i + 1))
 done <<'EOF'
 <Super>f	firefox
-<Super>e	emacs
-<Super>c	claude-desktop
-<Super>h	google-chrome
+<Super>r	emacs
+<Super>a	claude-desktop
+<Super>c	google-chrome
 <Super>n	nautilus
-<Super>t	terminator --maximize
+<Super>t	flatpak run org.telegram.desktop
 <Super>g	ghostty
 <Super>v	code
 <Super>b	switch_background.sh
@@ -75,9 +78,10 @@ if ! printf '[/]\ncustom-keybindings=[%s]\n\n%s' "${list}" "${keyfile}" |
 fi
 
 # Keys the table takes from GNOME's own bindings, which would otherwise win
-# them. Super+h was the window manager's minimize; it stays on the title bar
-# and the window menu.
-dconf write /org/gnome/desktop/wm/keybindings/minimize "@as []"
+# them. Super+a was Show Apps; Super pressed twice still opens it.
+dconf write /org/gnome/shell/keybindings/toggle-application-view "@as []"
+# Super+h, minimize, was taken while Chrome was on it; given back since.
+dconf reset /org/gnome/desktop/wm/keybindings/minimize
 
 # Entries left over from a longer list, by hand or from an older table.
 for sub in $(dconf list "${dir}custom-keybindings/"); do
