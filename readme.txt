@@ -320,7 +320,7 @@ Claude Code settings:
 Kimi Code config:
 
   Two files under ~/.kimi-code are merged the same way, not owned.
-  dot_kimi-code/modify_tui.toml sets the status line in tui.toml, which
+  private_dot_kimi-code/modify_tui.toml sets the status line in tui.toml, which
   executable_statusline.sh beside it renders by reshaping Kimi's payload for
   the Claude Code script; its header has the payload's fields.
   modify_private_config.toml sets default_permission_mode in config.toml, the
