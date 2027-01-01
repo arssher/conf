@@ -99,6 +99,14 @@
 # list Codex last fetched, newest first.
 "model" = "gpt-6.3-astra"
 
+# Reasoning effort, the ladder being minimal, low, medium, high, xhigh, max,
+# ultra and persistent.  High, rather than the xhigh this machine had been
+# left on: enough for the everyday, and the rungs above it spend their time on
+# every turn.  /effort and the app's picker still move it for a conversation;
+# the next apply puts this back.  Agents Codex spawns itself are not covered
+# -- models_cache.json carries their effort, xhigh for this model.
+"model_reasoning_effort" = "high"
+
 [codex.ensure.hooks]
 
 # Hands a session the CLAUDE.local.md files Claude Code would load, which
