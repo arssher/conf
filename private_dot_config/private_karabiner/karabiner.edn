@@ -245,7 +245,8 @@
            [:!Eg "/usr/bin/open -b com.mitchellh.ghostty"]
            [:!Et "/usr/bin/open -b com.tdesktop.Telegram"]
            [:!Er "/usr/bin/open -b org.gnu.Emacs"]
-           [:!Eh "/usr/bin/open -b com.openai.codex"]]}
+           [:!Eh "/usr/bin/open -b com.openai.codex"]
+           [:!Eo "/usr/bin/open -b ai.omnigent.desktop"]]}
 
   ;; macOS has no key for this any more -- every power-button combo Apple
   ;; documents is scoped to built-in keyboards WITHOUT touch id, and on this
