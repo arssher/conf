@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "agent-chrome": {
+      "command": "/bin/sh",
+      "args": ["-c", "exec ~/.bash_scripts/bin/agent-chrome-mcp"]
+    }
+  }
+}

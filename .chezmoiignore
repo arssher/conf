@@ -135,7 +135,8 @@ etc/**
 # be here too; it runs on both now, its config templated for the font size.
 # annotate_clipboard.sh is the one file taken out of ~/.bash_scripts/bin, which
 # is otherwise shared: it is osascript and Preview from end to end. Hammerspoon
-# is a mac app too.
+# is a mac app too. agent-chrome-mcp, with Kimi's mcp.json and AGENTS.md that
+# point at it, wants the Chrome Beta that only bootstrap_mac.sh installs.
 {{ if ne .chezmoi.os "darwin" }}
 .config/karabiner
 .config/karabiner/**
@@ -144,6 +145,9 @@ etc/**
 Library
 Library/**
 .bash_scripts/bin/annotate_clipboard.sh
+.bash_scripts/bin/agent-chrome-mcp
+.kimi-code/mcp.json
+.kimi-code/AGENTS.md
 {{ end }}
 
 # vscode's keybindings, one file per platform rather than one shared file: the

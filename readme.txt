@@ -260,7 +260,8 @@ Codex config:
   and a setValueAtPath beside the ones already there -- in that order, for the
   reason the template gives.
 
-  codex.toml has two tables: settings, enforced on every apply, and ensure
+  codex.toml has settings, enforced on every apply, a table of more of them
+  for one platform, named as chezmoi names the OS (codex.darwin), and ensure
   entries, appended to lists that others add to as well, such as
   hooks.SessionStart, unless an equal entry is already there. That list
   carries hooks/claude-local-md.py, which hands a session the CLAUDE.local.md
@@ -332,6 +333,12 @@ Kimi Code config:
   itself and reads them at startup, tui.toml also on /reload-tui.
     chezmoi diff ~/.kimi-code/config.toml
     chezmoi apply ~/.kimi-code/config.toml
+
+  mcp.json beside them, mac only, is managed whole: the agents' own browser,
+  which .bash_scripts/bin/agent-chrome-mcp starts and explains. AGENTS.md,
+  Kimi's user-level instructions, tells it to use that one. The app edits the
+  same file, under Settings > Agent & Sessions > Custom instructions; after
+  that, `chezmoi re-add` it.
 
 
 Agent instructions, Duet, one file for both:

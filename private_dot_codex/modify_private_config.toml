@@ -48,6 +48,9 @@
 {{- range $path, $value := .codex.settings -}}
 {{-   $config = setValueAtPath $path $value $config -}}
 {{- end -}}
+{{- range $path, $value := dig .chezmoi.os (dict) .codex -}}
+{{-   $config = setValueAtPath $path $value $config -}}
+{{- end -}}
 {{- $local := dict -}}
 {{- $localPath := joinPath .chezmoi.homeDir ".config/chezmoi/codex.local.toml" -}}
 {{- if stat $localPath -}}

@@ -107,6 +107,14 @@
 # -- models_cache.json carries their effort, xhigh for this model.
 "model_reasoning_effort" = "high"
 
+# Settings for the mac alone, merged like the ones above.
+[codex.darwin]
+
+# The agents' own browser, Chrome Beta; the script says why and how. Through
+# sh for the ~, which Codex does not expand.
+"mcp_servers.agent-chrome.command" = "/bin/sh"
+"mcp_servers.agent-chrome.args" = ["-c", "exec ~/.bash_scripts/bin/agent-chrome-mcp"]
+
 [codex.ensure.hooks]
 
 # Hands a session the CLAUDE.local.md files Claude Code would load, which

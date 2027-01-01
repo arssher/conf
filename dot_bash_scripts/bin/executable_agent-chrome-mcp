@@ -1,0 +1,28 @@
+#!/bin/sh
+# The browser for autonomous agents: an MCP server driving Chrome Beta, an app
+# and a profile apart from my own Chrome, so a bad page or a clumsy agent
+# reaches none of my logins. Codex and Kimi start it, per .chezmoidata/codex.toml
+# and ~/.kimi-code/mcp.json. Extra arguments go to the server: --isolated, say.
+#
+# It guards accounts, not the machine: an agent with a shell still runs as me.
+# So sign in there only to what agents may use, and never to my Google account.
+#
+# Beta rather than a second profile or data directory of the stable Chrome, for
+# its own icon and bundle id; Chrome for Testing has them but never updates.
+#
+# The profile is ~/.cache/chrome-devtools-mcp/chrome-profile-beta. One browser
+# can hold it at a time, hence the idle timeout: a conversation that is done
+# with the browser closes it, and the next call reopens it.
+#
+# The two ignored defaults are the server's own flags for Chrome: one encrypts
+# saved cookies and passwords with a fixed, known key instead of the
+# Keychain's, the other turns phishing detection off.
+
+# Apps started from the Dock have no Homebrew on PATH.
+PATH=/opt/homebrew/bin:$PATH
+export PATH CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1
+
+exec chrome-devtools-mcp --channel=beta --idleTimeout=15m \
+  --ignoreDefaultChromeArg=--use-mock-keychain \
+  --ignoreDefaultChromeArg=--disable-client-side-phishing-detection \
+  --usageStatistics=false --performanceCrux=false "$@"

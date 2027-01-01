@@ -474,6 +474,12 @@ brew install --cask omnigent
 # various desktop stuff
 brew install --cask google-chrome visual-studio-code slack iterm2
 
+# A browser of their own for autonomous agents, and the MCP server that drives
+# it; .bash_scripts/bin/agent-chrome-mcp says why Beta. Installed rather than
+# run through npx @latest, so that updating it is a decision: repeat the line.
+brew install --cask google-chrome@beta
+npm install -g chrome-devtools-mcp
+
 # vscode's Settings Sync, if signed in, must leave out settings and
 # keybindings. chezmoi applies both now -- see vscode/readme.txt for the paths
 # -- and sync writes the same files, so with both on they overwrite each other
