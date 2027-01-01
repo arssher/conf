@@ -1,0 +1,15 @@
+# Kimi in Codex; ../kimi-claude/config.yaml has the setup. Codex has no names to
+# map, so a GPT model picked in the app would go to Kimi as is: leave it on the
+# default, k3.2-flash. No k3.1-pro agent, because Codex sends the definitions of
+# all ChatGPT apps, 300 KB of them, and Kimi refuses that as over the plan's 256K
+# context. It works with `--disable apps`, which an agent cannot pass.
+spec_version: 1
+name: kimi-codex
+description: Kimi in Codex, on the Kimi membership.
+executor:
+  type: omnigent
+  config:
+    harness: codex-native
+  auth:
+    type: provider
+    name: kimi

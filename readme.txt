@@ -334,6 +334,14 @@ Kimi Code config:
     chezmoi apply ~/.kimi-code/config.toml
 
 
+Omnigent agents:
+
+  private_dot_omnigent/agents has custom agents for its new-session list, one
+  directory each. Applying only puts the files there; to install or update one:
+    omni agent add ~/.omnigent/agents/kimi-claude
+  The provider they name is local; kimi-claude/config.yaml has what it needs.
+
+
 Agent instructions, Duet, one file for both:
 
   ~/.claude/CLAUDE.md and ~/.codex/AGENTS.md are the same text, rendered from
