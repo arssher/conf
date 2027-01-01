@@ -963,7 +963,7 @@
                         ]
                     },
                     {
-                        "description": "App launchers on right option: f firefox, c chrome, a claude, v vscode, g ghostty, t telegram, r emacs, h chatgpt, o omnigent, k kimi code -- the letters of the linux Super launchers too, but for h, o and k, the mac's alone. open brings an app forward when it is already running rather than starting a second. One manipulator per app, so each costs only that letter's composed character -- emacs is on r rather than e to leave the dead keys alone, option + e i u n and backtick being the accents on a US layout. Of the letters spent, c and a are the ones whose characters are likely to be missed: they composed a cedilla and a ring a, where the rest gave a trademark or a square root. Deliberately not a Hyper layer: binding right option to ctrl+option+shift+cmd would spend the whole key, where a binding per letter costs only that letter's composed character -- right option keeps composing everything else and stays free for other uses. Absolute path to open because karabiner runs shell_command with a bare environment, and the bundle id rather than the name so a rename cannot break it. The one to check rather than guess is chatgpt: ChatGPT.app answers to com.openai.codex, not to anything spelling out chat.",
+                        "description": "App launchers on right option: f firefox, c chrome, a claude, v vscode, g ghostty, t telegram, r emacs, h chatgpt, o omnigent, k kimi code, b the agents' browser -- the letters of the linux Super launchers too, but for h, o, k and b, the mac's alone. open brings an app forward when it is already running rather than starting a second. b is Chrome Beta on the profile that .bash_scripts/bin/agent-chrome-mcp uses, for signing in there; quit it after, since agents cannot use the profile meanwhile. One manipulator per app, so each costs only that letter's composed character -- emacs is on r rather than e to leave the dead keys alone, option + e i u n and backtick being the accents on a US layout. Of the letters spent, c and a are the ones whose characters are likely to be missed: they composed a cedilla and a ring a, where the rest gave a trademark or a square root. Deliberately not a Hyper layer: binding right option to ctrl+option+shift+cmd would spend the whole key, where a binding per letter costs only that letter's composed character -- right option keeps composing everything else and stays free for other uses. Absolute path to open because karabiner runs shell_command with a bare environment, and the bundle id rather than the name so a rename cannot break it. The one to check rather than guess is chatgpt: ChatGPT.app answers to com.openai.codex, not to anything spelling out chat.",
                         "manipulators": [
                             {
                                 "from": {
@@ -1043,6 +1043,14 @@
                                     "modifiers": { "mandatory": ["right_option"] }
                                 },
                                 "to": [{ "shell_command": "/usr/bin/open -b com.kimi.code.desktop" }],
+                                "type": "basic"
+                            },
+                            {
+                                "from": {
+                                    "key_code": "b",
+                                    "modifiers": { "mandatory": ["right_option"] }
+                                },
+                                "to": [{ "shell_command": "/usr/bin/open -b com.google.Chrome.beta --args --user-data-dir=\"$HOME/.cache/chrome-devtools-mcp/chrome-profile-beta\"" }],
                                 "type": "basic"
                             }
                         ]

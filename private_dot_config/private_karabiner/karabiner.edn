@@ -247,7 +247,9 @@
            [:!Er "/usr/bin/open -b org.gnu.Emacs"]
            [:!Eh "/usr/bin/open -b com.openai.codex"]
            [:!Eo "/usr/bin/open -b ai.omnigent.desktop"]
-           [:!Ek "/usr/bin/open -b com.kimi.code.desktop"]]}
+           [:!Ek "/usr/bin/open -b com.kimi.code.desktop"]
+           ;; the agents' browser, on agent-chrome-mcp's profile
+           [:!Eb "/usr/bin/open -b com.google.Chrome.beta --args --user-data-dir=\"$HOME/.cache/chrome-devtools-mcp/chrome-profile-beta\""]]}
 
   ;; macOS has no key for this any more -- every power-button combo Apple
   ;; documents is scoped to built-in keyboards WITHOUT touch id, and on this
