@@ -145,6 +145,7 @@ etc/**
 Library
 Library/**
 .bash_scripts/bin/annotate_clipboard.sh
+.bash_scripts/bin/agent-chrome
 .bash_scripts/bin/agent-chrome-mcp
 .kimi-code/mcp.json
 .kimi-code/AGENTS.md

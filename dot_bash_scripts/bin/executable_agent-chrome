@@ -1,0 +1,45 @@
+#!/bin/sh
+# The agents' browser: Chrome Beta, an app and a profile apart from my own
+# Chrome, so a bad page or a clumsy agent reaches none of my logins. Starts it,
+# or brings it forward if it runs; -g keeps it in the background. Right option
+# + b runs this, and agents attach through agent-chrome-mcp beside it.
+#
+# It guards accounts, not the machine: an agent with a shell still runs as me,
+# and the port below lets any local program drive this browser. So sign in there
+# only to what agents may use, and never to my Google account.
+#
+# One browser shared by me and every agent, over a debugging port: Chrome lets
+# a single process hold a profile, so when each agent launched its own they
+# locked each other, and me, out.
+#
+# Beta rather than a second profile or data directory of the stable Chrome, for
+# its own icon and bundle id; Chrome for Testing has them but never updates.
+
+port=9223
+profile=$HOME/.cache/chrome-devtools-mcp/chrome-profile-beta
+app=com.google.Chrome.beta
+
+up() { /usr/bin/curl -s -m 2 -o /dev/null "http://127.0.0.1:$port/json/version"; }
+
+if up; then
+  [ "$1" = -g ] || exec /usr/bin/open -b $app
+  exit 0
+fi
+
+# -n, as Chrome Beta may be running on its default profile, and open would only
+# bring that one forward.
+/usr/bin/open -n ${1:+"$1"} -b $app --args --user-data-dir="$profile" \
+  --remote-debugging-port=$port --disable-sync \
+  --no-first-run --no-default-browser-check
+
+i=0
+while ! up; do
+  i=$((i + 1))
+  if [ $i -gt 20 ]; then
+    echo "no answer on port $port: either Chrome Beta already runs on this" \
+      "profile without the port, so quit it and run this again, or another" \
+      "program has the port: lsof -nP -iTCP:$port" >&2
+    exit 1
+  fi
+  sleep 0.5
+done

@@ -335,7 +335,7 @@ Kimi Code config:
     chezmoi apply ~/.kimi-code/config.toml
 
   mcp.json beside them, mac only, is managed whole: the agents' own browser,
-  which .bash_scripts/bin/agent-chrome-mcp starts and explains. AGENTS.md,
+  which .bash_scripts/bin/agent-chrome starts and explains. AGENTS.md,
   Kimi's user-level instructions, tells it to use that one. The app edits the
   same file, under Settings > Agent & Sessions > Custom instructions; after
   that, `chezmoi re-add` it.
