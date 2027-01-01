@@ -1050,7 +1050,7 @@
                                     "key_code": "b",
                                     "modifiers": { "mandatory": ["right_option"] }
                                 },
-                                "to": [{ "shell_command": "/usr/bin/open -b com.google.Chrome.beta --args --user-data-dir=\"$HOME/.cache/chrome-devtools-mcp/chrome-profile-beta\"" }],
+                                "to": [{ "shell_command": "/usr/bin/open -b com.google.Chrome.beta --args --user-data-dir=\"$HOME/.cache/chrome-devtools-mcp/chrome-profile-beta\" --no-default-browser-check" }],
                                 "type": "basic"
                             }
                         ]

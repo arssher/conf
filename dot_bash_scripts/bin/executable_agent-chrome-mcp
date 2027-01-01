@@ -25,4 +25,5 @@ export PATH CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS=1
 exec chrome-devtools-mcp --channel=beta --idleTimeout=15m \
   --ignoreDefaultChromeArg=--use-mock-keychain \
   --ignoreDefaultChromeArg=--disable-client-side-phishing-detection \
+  --chromeArg=--no-default-browser-check \
   --usageStatistics=false --performanceCrux=false "$@"
