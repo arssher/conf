@@ -317,6 +317,23 @@ Claude Code settings:
     chezmoi apply ~/.claude/settings.json
 
 
+Kimi Code config:
+
+  Two files under ~/.kimi-code are merged the same way, not owned.
+  dot_kimi-code/modify_tui.toml sets the status line in tui.toml, which
+  executable_statusline.sh beside it renders by reshaping Kimi's payload for
+  the Claude Code script; its header has the payload's fields.
+  modify_private_config.toml sets default_permission_mode in config.toml, the
+  mode a session starts in and the only thing that persists one. Both
+  templates say why.
+
+  config.toml also holds the API keys and OAuth pointers login writes, and the
+  model catalogue Kimi fetches, so do not re-add it. Kimi writes both files
+  itself and reads them at startup, tui.toml also on /reload-tui.
+    chezmoi diff ~/.kimi-code/config.toml
+    chezmoi apply ~/.kimi-code/config.toml
+
+
 Agent instructions, Duet, one file for both:
 
   ~/.claude/CLAUDE.md and ~/.codex/AGENTS.md are the same text, rendered from

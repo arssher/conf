@@ -1,0 +1,36 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* ~/.kimi-code/config.toml holds Kimi Code's OAuth tokens, API keys and
+       the model catalogue it fetches at login, none of which belongs in this
+       public repo or survives being overwritten.  So a modify-template, for
+       the reasons and by the mechanism modify_tui.toml beside this file
+       spells out.  Unlike tui.toml it loses Kimi's header comments on a
+       rewrite, and Kimi does not put those back.
+
+       default_permission_mode is the mode a new session starts in, and the
+       only thing that persists one: shift-tab in a running session lasts that
+       session, --yolo and --auto that invocation.  Unset, it is "manual",
+       which asks before every edit and command.
+
+       The names invert the usual sense, by age.  "yolo" is the middle mode --
+       routine edits and commands run, risky actions, questions and plans
+       still ask -- because it is the old default_yolo flag migrated to this
+       key, keeping its old meaning; "auto", which decides everything and
+       waits only on a plan in plan mode, was added above it.  The hidden
+       --yes and --auto-approve flags are aliases of --yolo, not of --auto.
+
+       Kimi's auto_review, a model reviewing tool calls in either of those two
+       modes, is left off: it spends the subscription's quota.  The finer
+       [permission] table -- allow/deny/ask rules, dangerous_command_guard,
+       sensitive_file_guard -- is untouched too, until a blanket yolo proves
+       too wide. */ -}}
+{{- $settings := dict "default_permission_mode" "yolo" -}}
+{{- $config := fromToml .chezmoi.stdin -}}
+{{- $live := fromToml .chezmoi.stdin -}}
+{{- range $path, $value := $settings -}}
+{{-   $config = setValueAtPath $path $value $config -}}
+{{- end -}}
+{{- if eq (toToml $config) (toToml $live) -}}
+{{- .chezmoi.stdin -}}
+{{- else -}}
+{{- toToml $config -}}
+{{- end -}}

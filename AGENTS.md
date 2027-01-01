@@ -21,6 +21,8 @@ not fold it into this file.
   back into the source.  Don't copy it over by hand.  Not for the merged
   files, `~/.claude/settings.json` and `~/.codex/config.toml`: their managed
   keys are data in `.chezmoidata/`, and everything else in them stays local.
+  Nor for Kimi's `config.toml` and `tui.toml`, merged the same way but with
+  their keys in the templates -- and config.toml holds Kimi's tokens.
   Nor for Cursor's two on mac, which are rendered from vscode's: edit those
   instead -- vscode/readme.txt has where.  Nor for karabiner.json, made from
   karabiner.base.json: edit that.
