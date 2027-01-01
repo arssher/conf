@@ -652,6 +652,13 @@ brew services start syncthing
 # above is not.
 brew install rclone
 
+# Tailscale, the app. Not the tailscale formula, which is the command line
+# version with a daemon of its own. Wants sudo, and its network extension
+# allowed in System Settings. The installer puts a `tailscale` command in
+# /usr/local/bin, but does not create that directory, and fails silently.
+sudo mkdir -p /usr/local/bin
+brew install --cask tailscale-app
+
 # media
 brew install ffmpeg yt-dlp
 
