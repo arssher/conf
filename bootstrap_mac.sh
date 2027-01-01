@@ -652,10 +652,6 @@ brew services start syncthing
 # above is not.
 brew install rclone
 
-# TigerVNC, for its `vncviewer host:port`. The formula and not the tigervnc
-# cask: that one is only an app, with no command on PATH.
-brew install tiger-vnc
-
 # media
 brew install ffmpeg yt-dlp
 
