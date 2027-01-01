@@ -245,6 +245,14 @@ if [ -d "$HOME/.kimi-code/bin" ]; then
     esac
 fi
 
+# Omnigent 0.27.0 on mac takes its own local server for another user's and times
+# out waiting for it. This skips that check, which guards against other accounts
+# on the same machine. Drop it once a release has the fix:
+# https://github.com/omnigent-ai/omnigent/issues/19363
+if [ "$(uname)" = Darwin ]; then
+    export OMNIGENT_LOCAL_SERVER_REUSE_OWNER_CHECK=0
+fi
+
 # ------------------------------------------------------------
 # Plain environment
 
