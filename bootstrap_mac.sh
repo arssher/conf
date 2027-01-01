@@ -461,6 +461,16 @@ brew install bat
 
 brew install tmux
 
+# Omnigent, one front end over Claude Code, Codex, Kimi and other agents, in
+# the terminal and at http://localhost:6767. From its own tap; the npm package
+# of that name is another project. The tap adds a bottle only some time after
+# a release, and not to every one: without it this compiles, cmake included,
+# for 17 minutes here.
+brew install omnigent-ai/tap/omnigent
+# The desktop app: the same web UI in a window, plus notifications. Homebrew's
+# own cask; declares auto_updates, so it updates itself.
+brew install --cask omnigent
+
 # various desktop stuff
 brew install --cask google-chrome visual-studio-code slack iterm2
 
