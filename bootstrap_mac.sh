@@ -659,6 +659,11 @@ brew install rclone
 sudo mkdir -p /usr/local/bin
 brew install --cask tailscale-app
 
+# Remote desktop, a RustDesk fork. Does not declare auto_updates, so brew owns
+# updating it: leave the app's own auto update off, and quit it first, since an
+# upgrade cuts a running session.
+brew install --cask hoptodesk
+
 # media
 brew install ffmpeg yt-dlp
 
